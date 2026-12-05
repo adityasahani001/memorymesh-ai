@@ -1,0 +1,3 @@
+# Optional full local embedding model runtime (intfloat/multilingual-e5-base)
+# Install alongside requirements.txt in environments with sufficient disk/RAM or GPU:
+sentence-transformers>=3.3.0

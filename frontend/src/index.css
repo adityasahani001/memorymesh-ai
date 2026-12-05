@@ -3,56 +3,58 @@
 @tailwind utilities;
 
 :root,
-[data-theme="dark"] {
-  color-scheme: dark;
-  --mm-bg: #060a14;
-  --mm-bg-secondary: #0b1222;
-  --mm-surface: #0f172a;
-  --mm-surface-elevated: #141f38;
-  --mm-surface-muted: #090f1d;
-  --mm-border: rgba(148, 163, 184, 0.16);
-  --mm-border-strong: rgba(34, 211, 238, 0.35);
-  --mm-text: #f1f5f9;
-  --mm-text-secondary: #cbd5e1;
-  --mm-text-muted: #94a3b8;
-  --mm-cyan: #22d3ee;
-  --mm-cyan-soft: rgba(34, 211, 238, 0.12);
-  --mm-violet: #8b5cf6;
-  --mm-violet-soft: rgba(139, 92, 246, 0.12);
-  --mm-emerald: #10b981;
-  --mm-amber: #f59e0b;
-  --mm-rose: #ef4444;
-  --mm-spotlight: rgba(34, 211, 238, 0.11);
-  --mm-card-glow: rgba(34, 211, 238, 0.16);
-  --mm-border-glow: rgba(34, 211, 238, 0.48);
-  --mm-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.75);
+[data-theme="light"] {
+  color-scheme: light;
+  --mm-bg: #F7F7F4;
+  --mm-bg-secondary: #F1F2EF;
+  --mm-surface: #FFFFFF;
+  --mm-surface-elevated: #FAFAF8;
+  --mm-surface-muted: #F7F7F4;
+  --mm-border: #E5E7EB;
+  --mm-border-strong: #CBD5E1;
+  --mm-text: #20242B;
+  --mm-text-secondary: #4B525C;
+  --mm-text-muted: #737B85;
+  --mm-cyan: #426B83;
+  --mm-accent: #426B83;
+  --mm-cyan-soft: #EAF1F5;
+  --mm-accent-soft: #EAF1F5;
+  --mm-violet: #5B6B7C;
+  --mm-violet-soft: #EEF1F4;
+  --mm-emerald: #398064;
+  --mm-amber: #B98235;
+  --mm-rose: #C05B5B;
+  --mm-shadow: 0 1px 2px rgba(32, 36, 43, 0.04), 0 1px 3px rgba(32, 36, 43, 0.03);
+  --mm-shadow-hover: 0 8px 20px -8px rgba(32, 36, 43, 0.11), 0 2px 6px rgba(32, 36, 43, 0.04);
   --cursor-x: 50vw;
   --cursor-y: 50vh;
 }
 
-[data-theme="light"] {
-  color-scheme: light;
-  --mm-bg: #f8fafc;
-  --mm-bg-secondary: #ffffff;
-  --mm-surface: #ffffff;
-  --mm-surface-elevated: #f8fafc;
-  --mm-surface-muted: #f1f5f9;
-  --mm-border: #e2e8f0;
-  --mm-border-strong: rgba(8, 145, 178, 0.45);
-  --mm-text: #0f172a;
-  --mm-text-secondary: #334155;
-  --mm-text-muted: #64748b;
-  --mm-cyan: #0891b2;
-  --mm-cyan-soft: rgba(8, 145, 178, 0.09);
-  --mm-violet: #7c3aed;
-  --mm-violet-soft: rgba(124, 58, 237, 0.09);
-  --mm-emerald: #059669;
-  --mm-amber: #d97706;
-  --mm-rose: #dc2626;
-  --mm-spotlight: rgba(8, 145, 178, 0.08);
-  --mm-card-glow: rgba(8, 145, 178, 0.12);
-  --mm-border-glow: rgba(8, 145, 178, 0.45);
-  --mm-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.08);
+[data-theme="dark"] {
+  color-scheme: dark;
+  --mm-bg: #14171C;
+  --mm-bg-secondary: #191D23;
+  --mm-surface: #1F242C;
+  --mm-surface-elevated: #262C36;
+  --mm-surface-muted: #181B20;
+  --mm-border: #2C333D;
+  --mm-border-strong: #4A5568;
+  --mm-text: #F1F2F4;
+  --mm-text-secondary: #CBD2DA;
+  --mm-text-muted: #8C96A3;
+  --mm-cyan: #6D9BB5;
+  --mm-accent: #6D9BB5;
+  --mm-cyan-soft: rgba(109, 155, 181, 0.14);
+  --mm-accent-soft: rgba(109, 155, 181, 0.14);
+  --mm-violet: #8D99AE;
+  --mm-violet-soft: rgba(141, 153, 174, 0.14);
+  --mm-emerald: #4FA381;
+  --mm-amber: #D49A45;
+  --mm-rose: #D67171;
+  --mm-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --mm-shadow-hover: 0 10px 24px -10px rgba(0, 0, 0, 0.45);
+  --cursor-x: 50vw;
+  --cursor-y: 50vh;
 }
 
 html,
@@ -60,7 +62,7 @@ body {
   background-color: var(--mm-bg);
   color: var(--mm-text);
   font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  transition: background-color 220ms ease, color 220ms ease;
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
 code,
@@ -69,93 +71,47 @@ pre,
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Global pointer spotlight layer (CSS-var driven, zero React re-renders) */
+/* Restrained global pointer layer disabled in Warm Minimal to avoid distracting neon/glow */
 .mm-global-spotlight {
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  background: radial-gradient(
-    640px circle at var(--cursor-x) var(--cursor-y),
-    var(--mm-spotlight),
-    transparent 65%
-  );
-  transition: opacity 250ms ease;
+  display: none;
 }
 
-/* Interactive Card with cursor-tracked reflection & proximity border */
+/* Clean Warm Minimal Enterprise Card Surface (8-12px radius, subtle elevation) */
 .mm-card {
   position: relative;
   background-color: var(--mm-surface);
   border: 1px solid var(--mm-border);
   box-shadow: var(--mm-shadow);
-  transition: border-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
-}
-
-.mm-card::before {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  opacity: 0;
-  transition: opacity 240ms ease;
-  background: radial-gradient(
-    360px circle at var(--card-x, 50%) var(--card-y, 50%),
-    var(--mm-card-glow),
-    transparent 70%
-  );
-}
-
-.mm-card::after {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  opacity: 0;
-  transition: opacity 240ms ease;
-  background: radial-gradient(
-    240px circle at var(--card-x, 50%) var(--card-y, 50%),
-    var(--mm-border-glow),
-    transparent 70%
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
-
-.mm-card:hover::before,
-.mm-card:hover::after {
-  opacity: 1;
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
 }
 
 .mm-card-interactive:hover {
   border-color: var(--mm-border-strong);
+  box-shadow: var(--mm-shadow-hover);
+  transform: translateY(-1px);
 }
 
-/* Primary Cyan/Violet restrained action button */
+/* Solid restrained primary CTA button (Warm Minimal slate-blue #426B83) */
 .mm-btn-primary {
-  background: linear-gradient(135deg, var(--mm-cyan) 0%, var(--mm-violet) 100%);
+  background-color: var(--mm-accent);
   color: #ffffff;
-  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), filter 150ms ease, box-shadow 180ms ease;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease, box-shadow 160ms ease;
 }
 
 .mm-btn-primary:hover:not(:disabled) {
-  filter: brightness(1.06);
-  box-shadow: 0 8px 22px -6px rgba(34, 211, 238, 0.4);
+  background-color: #36596E;
+  box-shadow: 0 4px 12px -4px rgba(66, 107, 131, 0.35);
 }
 
 .mm-btn-primary:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
-/* Page & modal transitions */
+/* Page & drawer transitions */
 @keyframes mmPageEnter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -164,30 +120,32 @@ pre,
 }
 
 .mm-page-enter {
-  animation: mmPageEnter 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: mmPageEnter 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes mmBreath {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.35), 0 10px 25px -5px rgba(34, 211, 238, 0.4);
+@keyframes mmDrawerEnter {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
   }
-  50% {
-    box-shadow: 0 0 0 7px rgba(34, 211, 238, 0), 0 12px 30px -4px rgba(139, 92, 246, 0.45);
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
+}
+
+.mm-drawer-enter {
+  animation: mmDrawerEnter 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .mm-fab-breath {
-  animation: mmBreath 3.2s ease-in-out infinite;
+  box-shadow: 0 6px 18px -4px rgba(32, 36, 43, 0.24);
 }
 
 /* Reduced motion support */
 @media (prefers-reduced-motion: reduce) {
-  .mm-global-spotlight,
-  .mm-card::before {
-    display: none;
-  }
   .mm-page-enter,
+  .mm-drawer-enter,
   .mm-fab-breath {
     animation: none !important;
   }

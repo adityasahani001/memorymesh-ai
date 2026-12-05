@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Brain, Maximize2, Minimize2, Send, Sparkles, X } from "lucide-react";
 import { api } from "../api/client";
 import { AudioRecorder } from "./AudioRecorder";
@@ -21,7 +21,12 @@ const SUGGESTIONS = [
 
 export const FloatingAssistant: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname]);
   const [unresolvedCount, setUnresolvedCount] = useState(0);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -152,7 +157,7 @@ export const FloatingAssistant: React.FC = () => {
         >
           <div className="flex items-center justify-between border-b border-[var(--mm-border)] bg-[var(--mm-bg-secondary)] px-4 py-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-violet-500 text-slate-950 shadow-sm">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--mm-cyan)] text-white shadow-sm">
                 <Brain className="h-4 w-4" />
               </div>
               <div>
@@ -200,9 +205,9 @@ export const FloatingAssistant: React.FC = () => {
                 className={`flex ${m.sender === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs ${
+                  className={`max-w-[85%] rounded-lg px-3.5 py-2.5 text-xs ${
                     m.sender === "user"
-                      ? "bg-gradient-to-r from-cyan-500 to-violet-500 text-white"
+                      ? "bg-[var(--mm-cyan)] text-white"
                       : "border border-[var(--mm-border)] bg-[var(--mm-surface)] text-[var(--mm-text)]"
                   }`}
                 >
@@ -273,11 +278,14 @@ export const FloatingAssistant: React.FC = () => {
           type="button"
           onClick={() => setOpen((prev) => !prev)}
           aria-label="Toggle MemoryMesh Assistant"
-          className="mm-fab-breath relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 via-sky-500 to-violet-600 text-slate-950 shadow-xl transition hover:scale-105 active:scale-95"
+          className="mm-fab-breath relative flex h-12 w-12 items-center justify-center rounded-full bg-[var(--mm-cyan)] text-white transition hover:bg-[#36596E] active:scale-95"
         >
-          {open ? <X className="h-6 w-6 text-white" /> : <Sparkles className="h-6 w-6 text-white" />}
+          {open ? <X className="h-5 w-5 text-white" /> : <Sparkles className="h-5 w-5 text-white" />}
           {!open && unresolvedCount > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-[var(--mm-bg)] bg-rose-500 px-1 text-[10px] font-bold text-white">
+            <span
+              style={{ backgroundColor: "var(--mm-rose)" }}
+              className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-[var(--mm-bg)] px-1 text-[10px] font-bold text-white"
+            >
               {unresolvedCount}
             </span>
           )}

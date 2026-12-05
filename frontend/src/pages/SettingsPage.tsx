@@ -69,27 +69,27 @@ export const SettingsPage: React.FC = () => {
         <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
-            onClick={() => setTheme("dark")}
-            className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold transition ${
-              theme === "dark"
-                ? "border-[var(--mm-border-strong)] bg-[var(--mm-cyan-soft)] text-[var(--mm-cyan)]"
-                : "border-[var(--mm-border)] bg-[var(--mm-surface-muted)] text-[var(--mm-text-muted)]"
-            }`}
-          >
-            <Moon className="h-4 w-4" />
-            <span>Midnight Navy (Dark)</span>
-          </button>
-          <button
-            type="button"
             onClick={() => setTheme("light")}
-            className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold transition ${
+            className={`flex items-center justify-center gap-2 rounded-[10px] border py-2.5 text-xs font-semibold transition ${
               theme === "light"
                 ? "border-[var(--mm-border-strong)] bg-[var(--mm-cyan-soft)] text-[var(--mm-cyan)]"
                 : "border-[var(--mm-border)] bg-[var(--mm-surface-muted)] text-[var(--mm-text-muted)]"
             }`}
           >
             <Sun className="h-4 w-4" />
-            <span>Clean Light</span>
+            <span>Warm Minimal (Light)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTheme("dark")}
+            className={`flex items-center justify-center gap-2 rounded-[10px] border py-2.5 text-xs font-semibold transition ${
+              theme === "dark"
+                ? "border-[var(--mm-border-strong)] bg-[var(--mm-cyan-soft)] text-[var(--mm-cyan)]"
+                : "border-[var(--mm-border)] bg-[var(--mm-surface-muted)] text-[var(--mm-text-muted)]"
+            }`}
+          >
+            <Moon className="h-4 w-4" />
+            <span>Warm Slate (Dark)</span>
           </button>
         </div>
       </InteractiveCard>

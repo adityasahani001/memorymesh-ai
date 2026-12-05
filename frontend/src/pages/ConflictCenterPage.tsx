@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { CheckCircle2, GitMerge, ShieldAlert, XCircle } from "lucide-react";
 import { api } from "../api/client";
 import type { ConflictItem } from "../api/types";
@@ -7,17 +8,18 @@ import { StatusBadge } from "../components/StatusBadge";
 
 function severityForConflict(c: ConflictItem): { label: string; cls: string } {
   if (c.status === "resolved" || c.status === "dismissed") {
-    return { label: "LOW / CLOSED", cls: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" };
+    return { label: "LOW / CLOSED", cls: "bg-[#398064]/10 text-[#398064] border-[#398064]/30" };
   }
   if (c.conflict_type === "source_disagreement" || c.conflict_type === "direct_contradiction") {
-    return { label: "HIGH SEVERITY", cls: "bg-rose-500/15 text-rose-400 border-rose-500/30" };
+    return { label: "HIGH SEVERITY", cls: "bg-[#C05B5B]/10 text-[#C05B5B] border-[#C05B5B]/30" };
   }
-  return { label: "MEDIUM SEVERITY", cls: "bg-amber-500/15 text-amber-400 border-amber-500/30" };
+  return { label: "MEDIUM SEVERITY", cls: "bg-[#B98235]/10 text-[#B98235] border-[#B98235]/30" };
 }
 
 export const ConflictCenterPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
   const [conflicts, setConflicts] = useState<ConflictItem[]>([]);
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState(() => searchParams.get("status") || "all");
   const [reasonInput, setReasonInput] = useState<Record<string, string>>({});
   const [resolvingId, setResolvingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -101,8 +103,17 @@ export const ConflictCenterPage: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300">
-                  <strong className="mr-1.5">Why detected:</strong>
+                <div
+                  style={{
+                    borderColor: "color-mix(in srgb, var(--mm-amber) 35%, transparent)",
+                    backgroundColor: "color-mix(in srgb, var(--mm-amber) 9%, transparent)",
+                    color: "var(--mm-text)",
+                  }}
+                  className="rounded-lg border p-3 text-xs"
+                >
+                  <strong style={{ color: "var(--mm-amber)" }} className="mr-1.5">
+                    Why detected:
+                  </strong>
                   {c.reason}
                 </div>
 
@@ -157,7 +168,11 @@ export const ConflictCenterPage: React.FC = () => {
                       type="button"
                       disabled={resolvingId === c.id}
                       onClick={() => handleResolve(c.id, "KEEP_EXISTING")}
-                      className="inline-flex items-center gap-1 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/25 disabled:opacity-50"
+                      style={{
+                        color: "var(--mm-emerald)",
+                        borderColor: "color-mix(in srgb, var(--mm-emerald) 35%, transparent)",
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg border bg-[var(--mm-surface)] px-3 py-1.5 text-xs font-semibold hover:bg-[var(--mm-surface-muted)] disabled:opacity-50"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       <span>Keep Existing</span>
@@ -166,7 +181,7 @@ export const ConflictCenterPage: React.FC = () => {
                       type="button"
                       disabled={resolvingId === c.id}
                       onClick={() => handleResolve(c.id, "ACCEPT_NEW")}
-                      className="inline-flex items-center gap-1 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-400 hover:bg-cyan-500/25 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--mm-border-strong)] bg-[var(--mm-cyan-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--mm-cyan)] hover:opacity-90 disabled:opacity-50"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       <span>Accept New (Preserve Old)</span>
@@ -175,7 +190,7 @@ export const ConflictCenterPage: React.FC = () => {
                       type="button"
                       disabled={resolvingId === c.id}
                       onClick={() => handleResolve(c.id, "COEXIST")}
-                      className="inline-flex items-center gap-1 rounded-xl border border-teal-500/40 bg-teal-500/15 px-3 py-1.5 text-xs font-semibold text-teal-400 hover:bg-teal-500/25 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--mm-border)] bg-[var(--mm-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--mm-text-secondary)] hover:border-[var(--mm-border-strong)] disabled:opacity-50"
                     >
                       <GitMerge className="h-3.5 w-3.5" />
                       <span>Coexist</span>

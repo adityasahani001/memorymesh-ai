@@ -79,6 +79,8 @@ export interface MemoryItem {
   created_at: string;
   updated_at: string;
   superseded_by: string | null;
+  superseded_by_value?: string | null;
+  preservation_reason?: string | null;
   sources: MemorySourceSummary[];
 }
 

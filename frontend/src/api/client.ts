@@ -68,6 +68,13 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
+  // Health
+  health: async (): Promise<{ status: string; service?: string; api_version?: string }> => {
+    const res = await fetch(`${RAW_BASE}/health`);
+    if (!res.ok) throw new ApiError(`Health check failed (${res.status})`, res.status);
+    return (await res.json()) as { status: string; service?: string; api_version?: string };
+  },
+
   // Auth
   register: (payload: { email: string; password: string; name: string; preferred_language: string }) =>
     request<TokenResponse>("/auth/register", { method: "POST", body: JSON.stringify(payload) }),
@@ -80,6 +87,7 @@ export const api = {
   dashboardStats: () => request<Record<string, unknown>>("/dashboard/stats"),
   observability: () => request<Record<string, unknown>>("/dashboard/observability"),
   seedSyntheticDemo: () => request<Record<string, unknown>>("/dashboard/seed-synthetic-demo", { method: "POST" }),
+  seedGeneralDataset: () => request<Record<string, unknown>>("/dashboard/seed-general-dataset", { method: "POST" }),
   runEvaluation: () => request<EvaluationReport>("/evaluation/run", { method: "POST" }),
   latestEvaluation: () => request<EvaluationReport>("/evaluation/latest"),
 

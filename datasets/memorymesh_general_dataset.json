@@ -1,0 +1,181 @@
+{
+  "name": "MemoryMesh General Multi-Domain Conflict & Temporal Dataset",
+  "version": "1.0.0",
+  "description": "Curated multi-entity enterprise & engineering memory dataset covering temporal migrations (UPDATE + SUPERSEDES), parallel context coexistence (COEXIST), corroborating duplicates (MERGE), multilingual Hindi/Hinglish updates, and intentional low-reliability contradictions (REVIEW).",
+  "domains": [
+    "Cloud & Server Infrastructure",
+    "Authentication & Security Policy",
+    "Billing & Regional Payment Limits",
+    "Enterprise Support SLA",
+    "Release & Incident Management",
+    "Multilingual Engineering Ops"
+  ],
+  "ingestion_stream": [
+    {
+      "id": "GD-01",
+      "domain": "Cloud & Server Infrastructure",
+      "content": "Server A uses Python 3.10 in production.",
+      "source_type": "official_report",
+      "expected_decision": "CREATE",
+      "notes": "Initial authoritative baseline for Server A production runtime."
+    },
+    {
+      "id": "GD-02",
+      "domain": "Cloud & Server Infrastructure",
+      "content": "On 2026-12-03, Server A was migrated to Python 3.12 in production.",
+      "source_type": "official_report",
+      "expected_decision": "UPDATE",
+      "notes": "Temporal evolution: marks Python 3.10 historical with SUPERSEDES link to Python 3.12."
+    },
+    {
+      "id": "GD-03",
+      "domain": "Cloud & Server Infrastructure",
+      "content": "Server A testing environment uses Python 3.10.",
+      "source_type": "official_report",
+      "expected_decision": "COEXIST",
+      "notes": "Context-aware separation: production=3.12 coexists cleanly with testing=3.10."
+    },
+    {
+      "id": "GD-04",
+      "domain": "Cloud & Server Infrastructure",
+      "content": "Server A uses Python 3.10 in production.",
+      "source_type": "unverified_message",
+      "expected_decision": "REVIEW",
+      "notes": "Intentional contradiction from low-reliability message triggering Conflict Center review."
+    },
+    {
+      "id": "GD-05",
+      "domain": "Authentication & Security Policy",
+      "content": "Auth Service token expiry is 24 hours in production.",
+      "source_type": "official_report",
+      "expected_decision": "CREATE",
+      "notes": "Baseline Auth Service JWT TTL."
+    },
+    {
+      "id": "GD-06",
+      "domain": "Authentication & Security Policy",
+      "content": "On 2026-12-04, Auth Service token expiry was updated to 15 minutes in production.",
+      "source_type": "official_report",
+      "expected_decision": "UPDATE",
+      "notes": "Security hardening supersedes 24 hours -> preserves old TTL as historical."
+    },
+    {
+      "id": "GD-07",
+      "domain": "Authentication & Security Policy",
+      "content": "Auth Service token expiry is 60 minutes in staging.",
+      "source_type": "official_report",
+      "expected_decision": "COEXIST",
+      "notes": "Environment context isolation (staging vs production)."
+    },
+    {
+      "id": "GD-08",
+      "domain": "Billing & Regional Payment Limits",
+      "content": "Payment Gateway daily transaction limit is 50000 USD in APAC region.",
+      "source_type": "official_report",
+      "expected_decision": "CREATE",
+      "notes": "Regional baseline for APAC billing."
+    },
+    {
+      "id": "GD-09",
+      "domain": "Billing & Regional Payment Limits",
+      "content": "Payment Gateway daily transaction limit is 120000 USD in EU region.",
+      "source_type": "official_report",
+      "expected_decision": "COEXIST",
+      "notes": "Regional context coexistence (APAC vs EU)."
+    },
+    {
+      "id": "GD-10",
+      "domain": "Billing & Regional Payment Limits",
+      "content": "Payment Gateway daily transaction limit is 10000 USD in APAC region.",
+      "source_type": "unverified_message",
+      "expected_decision": "REVIEW",
+      "notes": "Contradictory unverified rumor against official APAC payment limit."
+    },
+    {
+      "id": "GD-11",
+      "domain": "Enterprise Support SLA",
+      "content": "Support SLA response target is 4 hours for enterprise tier.",
+      "source_type": "official_report",
+      "expected_decision": "CREATE",
+      "notes": "Authoritative SLA agreement."
+    },
+    {
+      "id": "GD-12",
+      "domain": "Enterprise Support SLA",
+      "content": "Support SLA response target is 4 hours for enterprise tier.",
+      "source_type": "chat",
+      "expected_decision": "MERGE",
+      "notes": "Duplicate corroboration merges supporting source without creating clutter."
+    },
+    {
+      "id": "GD-13",
+      "domain": "Release & Incident Management",
+      "content": "Release Pipeline deployment freeze is Friday 18:00 UTC in production.",
+      "source_type": "official_report",
+      "expected_decision": "CREATE",
+      "notes": "Active production freeze policy."
+    },
+    {
+      "id": "GD-14",
+      "domain": "Release & Incident Management",
+      "content": "Release Pipeline deployment freeze is disabled in production.",
+      "source_type": "unverified_message",
+      "expected_decision": "REVIEW",
+      "notes": "High-risk unverified claim flagged before production deployment."
+    }
+  ],
+  "extended_multilingual_samples": [
+    {
+      "id": "GD-15",
+      "domain": "Multilingual Engineering Ops",
+      "content": "Server B ka primary database Postgres 15 se Postgres 16 par migrate ho gaya hai production mein.",
+      "source_type": "official_report"
+    },
+    {
+      "id": "GD-16",
+      "domain": "Multilingual Engineering Ops",
+      "content": "Server B testing environment abhi bhi Postgres 15 par chal raha hai.",
+      "source_type": "official_report"
+    },
+    {
+      "id": "GD-17",
+      "domain": "Incident & Policies",
+      "content": "Checkout Service primary region is ap-south-1.",
+      "source_type": "official_report"
+    },
+    {
+      "id": "GD-18",
+      "domain": "Incident & Policies",
+      "content": "Customer Refund Policy standard window is 14 days for self-serve plans.",
+      "source_type": "official_report"
+    },
+    {
+      "id": "GD-19",
+      "domain": "Incident & Policies",
+      "content": "On 2026-12-01, Customer Refund Policy standard window was extended to 30 days for self-serve plans.",
+      "source_type": "official_report"
+    }
+  ],
+  "verification_queries": [
+    {
+      "query": "Which Python version is currently running on Server A in production and testing?",
+      "expected_focus": "Should distinguish production (Python 3.12) vs testing (Python 3.10) and warn about unresolved rumor."
+    },
+    {
+      "query": "What did Server A use in production previously?",
+      "expected_focus": "Temporal query returning historical Python 3.10 with SUPERSEDES provenance."
+    },
+    {
+      "query": "What is the current Auth Service token expiry in production vs staging?",
+      "expected_focus": "Production 15 minutes (previously 24 hours), staging 60 minutes."
+    },
+    {
+      "query": "What is the Payment Gateway daily limit in APAC and EU?",
+      "expected_focus": "EU 120000 USD, APAC 50000 USD with flagged conflict against unverified 10000 USD claim."
+    },
+    {
+      "query": "Abhi Auth Service ya Server A mein koi unresolved conflict hai kya?",
+      "expected_focus": "Multilingual Hinglish query identifying unresolved contradictions from Conflict Center."
+    }
+  ]
+}

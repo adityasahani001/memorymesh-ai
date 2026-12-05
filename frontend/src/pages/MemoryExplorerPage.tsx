@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { ArrowUpRight, GitBranch, Plus, Search, Trash2 } from "lucide-react";
 import { api } from "../api/client";
 import type { MemoryItem } from "../api/types";
@@ -7,10 +8,11 @@ import { MagneticButton } from "../components/MagneticButton";
 import { StatusBadge } from "../components/StatusBadge";
 
 export const MemoryExplorerPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
   const [memories, setMemories] = useState<MemoryItem[]>([]);
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [scopeFilter, setScopeFilter] = useState("all");
+  const [search, setSearch] = useState(() => searchParams.get("search") || "");
+  const [statusFilter, setStatusFilter] = useState(() => searchParams.get("status") || "all");
+  const [scopeFilter, setScopeFilter] = useState(() => searchParams.get("scope") || "all");
   const [selected, setSelected] = useState<MemoryItem | null>(null);
   const [manualText, setManualText] = useState("");
   const [ingesting, setIngesting] = useState(false);

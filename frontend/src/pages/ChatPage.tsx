@@ -48,7 +48,9 @@ export const ChatPage: React.FC = () => {
   const [streamedText, setStreamedText] = useState("");
 
   // Collapsible right intelligence panel (persisted per message id in localStorage)
-  const [showContextPanel, setShowContextPanel] = useState(true);
+  const [showContextPanel, setShowContextPanel] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 1280 : true
+  );
   const [turnIntelMap, setTurnIntelMap] = useState<Record<string, TurnIntelligence>>(() => {
     try {
       const saved = localStorage.getItem("memorymesh_chat_intel");
@@ -68,6 +70,19 @@ export const ChatPage: React.FC = () => {
       // ignore quota errors
     }
   }, [turnIntelMap]);
+
+  useEffect(() => {
+    if (messages.length === 0) return;
+    setSelectedIntelMsgId((prev) => {
+      if (prev && messages.some((m) => m.id === prev)) return prev;
+      for (let i = messages.length - 1; i >= 0; i--) {
+        if (messages[i].sender === "assistant" && turnIntelMap[messages[i].id]) {
+          return messages[i].id;
+        }
+      }
+      return null;
+    });
+  }, [messages, turnIntelMap]);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
@@ -272,7 +287,7 @@ export const ChatPage: React.FC = () => {
   };
 
   return (
-    <div className="flex h-[calc(100vh-7rem)] flex-col gap-4 lg:flex-row">
+    <div className="relative flex h-[calc(100vh-7rem)] flex-col gap-4 lg:flex-row">
       {/* LEFT: Conversation Sidebar */}
       <aside
         aria-label="Conversation rooms"
@@ -377,7 +392,7 @@ export const ChatPage: React.FC = () => {
               type="button"
               onClick={() => setShowContextPanel((v) => !v)}
               aria-label="Toggle intelligence panel"
-              className="hidden xl:inline-flex items-center gap-1.5 rounded-xl border border-[var(--mm-border)] bg-[var(--mm-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--mm-text-secondary)] hover:border-[var(--mm-border-strong)] hover:text-[var(--mm-cyan)]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--mm-border)] bg-[var(--mm-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--mm-text-secondary)] hover:border-[var(--mm-border-strong)] hover:text-[var(--mm-cyan)]"
             >
               {showContextPanel ? (
                 <PanelRightClose className="h-3.5 w-3.5" />
@@ -642,7 +657,7 @@ export const ChatPage: React.FC = () => {
       {showContextPanel && (
         <aside
           aria-label="Response evidence and memory intelligence"
-          className="mm-card hidden w-80 shrink-0 flex-col overflow-hidden rounded-2xl xl:flex"
+          className="mm-card fixed inset-y-4 right-4 z-40 flex w-[min(92vw,340px)] shrink-0 flex-col overflow-hidden rounded-2xl shadow-2xl xl:static xl:z-auto xl:w-80 xl:shadow-none"
         >
           <div className="flex items-center justify-between border-b border-[var(--mm-border)] bg-[var(--mm-bg-secondary)] px-4 py-3">
             <span className="text-xs font-bold text-[var(--mm-text)]">Response Intelligence</span>

@@ -60,7 +60,48 @@ def list_memories(
     order_col = getattr(Memory, sort_by, Memory.updated_at)
     stmt = stmt.order_by(order_col.asc() if sort_dir == "asc" else order_col.desc())
     rows = db.scalars(stmt.offset(offset).limit(limit)).all()
-    return [MemoryOut.model_validate(serialize_memory_with_sources(db, m)) for m in rows]
+
+    superseded_ids = {m.superseded_by for m in rows if m.superseded_by}
+    superseded_map: dict[str, str] = {}
+    if superseded_ids:
+        sup_rows = db.execute(
+            select(Memory.id, Memory.value).where(
+                Memory.owner_id == current_user.id,
+                Memory.id.in_(superseded_ids),
+            )
+        ).all()
+        superseded_map = {row.id: row.value for row in sup_rows}
+
+    reason_map: dict[str, str] = {}
+    priority_reasons: set[str] = set()
+    mem_ids = [m.id for m in rows]
+    if mem_ids:
+        ev_rows = db.execute(
+            select(MemoryEvent.memory_id, MemoryEvent.event_type, MemoryEvent.reason)
+            .where(
+                MemoryEvent.owner_id == current_user.id,
+                MemoryEvent.memory_id.in_(mem_ids),
+            )
+            .order_by(MemoryEvent.created_at.desc())
+        ).all()
+        for ev in ev_rows:
+            if not ev.reason:
+                continue
+            if ev.event_type in ("SUPERSEDED", "DISPUTED") and ev.memory_id not in priority_reasons:
+                reason_map[ev.memory_id] = ev.reason
+                priority_reasons.add(ev.memory_id)
+            elif ev.memory_id not in reason_map:
+                reason_map[ev.memory_id] = ev.reason
+
+    result: list[MemoryOut] = []
+    for m in rows:
+        payload = serialize_memory_with_sources(db, m)
+        if m.superseded_by and m.superseded_by in superseded_map:
+            payload["superseded_by_value"] = superseded_map[m.superseded_by]
+        if m.id in reason_map:
+            payload["preservation_reason"] = reason_map[m.id]
+        result.append(MemoryOut.model_validate(payload))
+    return result
 
 
 @router.get("/memories/{memory_id}", response_model=MemoryOut)

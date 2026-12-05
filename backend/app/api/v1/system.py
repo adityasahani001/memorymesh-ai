@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
+
 from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -15,6 +17,7 @@ from app.models.memory import Conflict, Memory, MemoryEvent
 from app.models.source import Source
 from app.models.user import User
 from app.providers.base import LLMProvider
+from app.data.general_dataset import GENERAL_DATASET_STEPS
 from app.schemas.auth import UserPreferencesOut, UserPreferencesUpdate
 from app.schemas.graph import EvaluationReport
 from app.services.auth_service import get_or_create_preferences, update_user_preferences
@@ -124,6 +127,27 @@ def dashboard_stats(
         )
     ) or 0
 
+    seven_days_ago = datetime.now(timezone.utc) - timedelta(days=7)
+    memories_added_7d = db.scalar(
+        select(func.count(Memory.id)).where(
+            Memory.owner_id == current_user.id,
+            Memory.created_at >= seven_days_ago,
+        )
+    ) or 0
+
+    unresolved_conflict_rows = list(
+        db.scalars(
+            select(Conflict.conflict_type).where(
+                Conflict.owner_id == current_user.id,
+                Conflict.status == "unresolved",
+            )
+        ).all()
+    )
+    high_sev = sum(
+        1 for ct in unresolved_conflict_rows if ct in ("source_disagreement", "direct_contradiction")
+    )
+    med_sev = len(unresolved_conflict_rows) - high_sev
+
     all_events = list(
         db.scalars(
             select(MemoryEvent).where(MemoryEvent.owner_id == current_user.id)
@@ -163,9 +187,15 @@ def dashboard_stats(
 
     return {
         "total_memories": int(total_memories),
+        "memories_added_7d": int(memories_added_7d),
         "current_memories": int(current_memories),
         "historical_memories": int(historical_memories),
         "unresolved_conflicts": int(unresolved_conflicts),
+        "conflict_severity_breakdown": {
+            "high": int(high_sev),
+            "medium": int(med_sev),
+            "total": int(len(unresolved_conflict_rows)),
+        },
         "total_sources": int(total_sources),
         "embedding_backend": embedding_service.backend_name,
         "groq_configured": groq_configured,
@@ -186,6 +216,7 @@ def dashboard_stats(
                 "entity_name": mem.entity_name,
                 "attribute": mem.attribute,
                 "value": mem.value,
+                "status": mem.status,
                 "event_type": ev.event_type,
                 "reason": ev.reason,
                 "created_at": ev.created_at.isoformat(),
@@ -230,6 +261,32 @@ def seed_synthetic_demo(
     return {
         "success": True,
         "label": "Synthetic Hackathon Demo Data (ingested via live MemoryMesh engine)",
+        "steps_executed": len(results),
+        "results": results,
+    }
+
+
+@router.post("/dashboard/seed-general-dataset")
+def seed_general_dataset(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    provider: LLMProvider = Depends(get_provider),
+) -> dict:
+    """Ingests the curated 14-step multi-domain general dataset through the live MemoryMesh engine."""
+    results = []
+    for content, stype in GENERAL_DATASET_STEPS:
+        res = ingest_content(
+            db=db,
+            owner_id=current_user.id,
+            content=content,
+            provider=provider,
+            source_type=stype,
+            metadata={"general_dataset": True},
+        )
+        results.append(res.model_dump())
+    return {
+        "success": True,
+        "label": "General Multi-Domain Dataset (14 facts across 5 entities)",
         "steps_executed": len(results),
         "results": results,
     }

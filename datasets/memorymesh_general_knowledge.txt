@@ -1,0 +1,19 @@
+MemoryMesh General Knowledge & Operations Brief (2026-12)
+===========================================================
+
+1. Cloud Infrastructure
+- Server A uses Python 3.12 in production following the 2026-12-03 runtime upgrade from Python 3.10.
+- Server A testing environment continues to use Python 3.10 for backwards-compatibility checks.
+- Checkout Service primary region is ap-south-1 with automated failover in eu-west-1.
+
+2. Authentication & Security Policy
+- Auth Service production token expiry was tightened to 15 minutes on 2026-12-04 (superseding the prior 24-hour TTL).
+- Auth Service staging environment keeps a 60-minute token expiry for developer convenience.
+
+3. Payments & Regional Limits
+- Payment Gateway daily transaction limit is 50000 USD in the APAC region.
+- Payment Gateway daily transaction limit is 120000 USD in the EU region.
+
+4. Enterprise Support & Release Governance
+- Enterprise Support SLA first-response target is 4 hours across all priority queues.
+- Production Release Pipeline freeze begins every Friday at 18:00 UTC.

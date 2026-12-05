@@ -13,8 +13,8 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<ThemeMode>(() => {
-    const saved = localStorage.getItem("memorymesh_theme");
-    return saved === "light" ? "light" : "dark";
+    const saved = localStorage.getItem("memorymesh_theme_mode");
+    return saved === "dark" ? "dark" : "light";
   });
 
   const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
@@ -24,7 +24,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("memorymesh_theme", theme);
+    localStorage.setItem("memorymesh_theme_mode", theme);
   }, [theme]);
 
   useEffect(() => {

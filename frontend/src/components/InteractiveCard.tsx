@@ -29,7 +29,7 @@ export const InteractiveCard: React.FC<InteractiveCardProps> = ({
     <div
       ref={ref}
       onPointerMove={handlePointerMove}
-      className={`mm-card ${interactive ? "mm-card-interactive" : ""} rounded-2xl ${className}`}
+      className={`mm-card ${interactive ? "mm-card-interactive" : ""} rounded-[10px] ${className}`}
       {...rest}
     >
       {children}

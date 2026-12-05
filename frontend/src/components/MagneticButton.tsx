@@ -43,7 +43,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
       disabled={disabled}
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
-      className={`mm-btn-primary inline-flex items-center justify-center gap-2 rounded-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+      className={`mm-btn-primary inline-flex items-center justify-center gap-2 rounded-[10px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
       {...rest}
     >
       {children}

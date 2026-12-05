@@ -110,6 +110,8 @@ class MemoryOut(BaseModel):
     created_at: datetime
     updated_at: datetime
     superseded_by: Optional[str] = None
+    superseded_by_value: Optional[str] = None
+    preservation_reason: Optional[str] = None
     sources: list[MemorySourceSummary] = Field(default_factory=list)
 
     model_config = {"from_attributes": True}

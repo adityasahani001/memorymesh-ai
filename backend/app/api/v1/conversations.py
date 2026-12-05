@@ -21,6 +21,13 @@ def _serialize_conversation(db: Session, conv: Conversation) -> ConversationOut:
     count = db.scalar(
         select(func.count(Message.id)).where(Message.conversation_id == conv.id)
     ) or 0
+    last_msg = db.scalar(
+        select(Message.content)
+        .where(Message.conversation_id == conv.id)
+        .order_by(Message.created_at.desc())
+        .limit(1)
+    )
+    preview = (last_msg[:110] + "...") if last_msg and len(last_msg) > 110 else last_msg
     return ConversationOut(
         id=conv.id,
         user_id=conv.user_id,
@@ -28,6 +35,7 @@ def _serialize_conversation(db: Session, conv: Conversation) -> ConversationOut:
         created_at=conv.created_at,
         updated_at=conv.updated_at,
         message_count=int(count),
+        last_message_preview=preview,
     )
 
 

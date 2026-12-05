@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { api } from "../api/client";
 import type { QueryResponse } from "../api/types";
+import { InteractiveCard } from "../components/InteractiveCard";
+import { MagneticButton } from "../components/MagneticButton";
 import { StatusBadge } from "../components/StatusBadge";
 
 const TAB_GUIDE = [
@@ -25,56 +27,52 @@ const TAB_GUIDE = [
     title: "1. Assistant Chat",
     icon: MessageSquare,
     summary:
-      "Multi-room chat in English, Hindi, or Hinglish with PDF/DOCX/TXT upload and voice recording. Greetings stay in chat; durable facts enter the memory lifecycle.",
+      "Multi-room chat in English, Hindi, or Hinglish with PDF/DOCX/TXT upload and real-time voice transcription.",
   },
   {
     to: "/memories",
     title: "2. Memory Explorer",
     icon: Database,
     summary:
-      "Search, filter, and inspect structured facts (entity, attribute, value, context, validity interval) and view supporting source provenance.",
+      "Search, filter, and inspect structured facts, temporal validity windows, and version chains.",
   },
   {
     to: "/conflicts",
     title: "3. Conflict Center",
     icon: AlertTriangle,
     summary:
-      "Review contradictory or low-reliability claims side-by-side against established memories and resolve via Keep Existing, Accept New, Coexist, or Dismiss.",
+      "Review contradictory or unverified claims side-by-side and resolve without losing history.",
   },
   {
     to: "/graph",
     title: "4. Memory Graph",
     icon: GitFork,
     summary:
-      "Interactive React Flow graph of entities, current vs. historical memories, SUPERSEDES chains, COEXISTS_WITH links, conflicts, and sources.",
+      "Interactive React Flow graph showing entities, memories, SUPERSEDES chains, conflicts, and sources.",
   },
   {
     to: "/timeline",
     title: "5. Timeline",
     icon: Clock,
-    summary:
-      "Chronological audit trail of CREATED, SUPERSEDED, COEXISTED, MERGED, DISPUTED, and RESOLVED transitions.",
+    summary: "Chronological audit trail of CREATED, SUPERSEDED, COEXISTED, MERGED, and RESOLVED events.",
   },
   {
     to: "/sources",
     title: "6. Source Explorer",
     icon: FileSearch,
-    summary:
-      "Inspect every raw message, document, and transcript with reliability scores and one-click retry for failed extractions.",
+    summary: "Inspect original messages, uploaded documents, voice transcripts, and reliability scores.",
   },
   {
     to: "/evaluation",
     title: "7. Eval & RAG Bench",
     icon: FlaskConical,
-    summary:
-      "Execute the live 12-scenario synthetic benchmark and compare MemoryMesh directly against a Basic RAG vector baseline.",
+    summary: "Run the 12-scenario synthetic benchmark and compare MemoryMesh against Basic RAG.",
   },
   {
     to: "/settings",
     title: "8. Settings & Privacy",
     icon: Settings,
-    summary:
-      "Configure preferred response language, auto-extraction, audio retention policy, or delete your account and all data.",
+    summary: "Configure language, audio retention privacy, and account deletion.",
   },
 ];
 
@@ -155,112 +153,101 @@ export const GuidePage: React.FC = () => {
   return (
     <div className="space-y-8">
       <div>
-        <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[var(--mm-border-strong)] bg-[var(--mm-cyan-soft)] px-3 py-1 text-xs font-semibold text-[var(--mm-cyan)]">
           <BookOpen className="h-3.5 w-3.5" />
-          <span>Interactive Walkthrough &amp; Query Playground</span>
+          <span>Interactive Guide &amp; Query Lab</span>
         </div>
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">How MemoryMesh Works &amp; What You Can Ask</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Explore every module, feed realistic conflicting facts, and inspect the versioned JSON response returned by{" "}
-          <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-indigo-700">/api/v1/query</code>.
+        <h1 className="mt-2 text-2xl font-bold text-[var(--mm-text)]">
+          How MemoryMesh Works &amp; What You Can Ask
+        </h1>
+        <p className="mt-1 text-sm text-[var(--mm-text-muted)]">
+          Explore every capability, step through conflict-aware ingestion, and inspect the live{" "}
+          <code className="rounded bg-[var(--mm-surface-muted)] px-1.5 py-0.5 text-xs text-[var(--mm-cyan)]">
+            /api/v1/query
+          </code>{" "}
+          JSON contract.
         </p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+      <InteractiveCard className="p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Cpu className="h-4 w-4 text-indigo-600" />
-            <h2 className="text-sm font-bold text-slate-900">Active Reasoning &amp; Embedding Engine</h2>
+            <Cpu className="h-4 w-4 text-[var(--mm-cyan)]" />
+            <h2 className="text-sm font-bold text-[var(--mm-text)]">Active Reasoning &amp; Embedding Engine</h2>
           </div>
           <StatusBadge value={providerInfo.groq_configured ? "current" : "historical"} />
         </div>
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-[var(--mm-text-secondary)]">
           LLM Engine:{" "}
-          <code className="rounded bg-slate-100 px-2 py-0.5 font-semibold text-indigo-700">
+          <code className="rounded bg-[var(--mm-surface-muted)] px-2 py-0.5 font-semibold text-[var(--mm-cyan)]">
             {providerInfo.active_llm_provider || "loading..."}
           </code>{" "}
           &bull; Embedder:{" "}
-          <code className="rounded bg-slate-100 px-2 py-0.5 font-semibold text-sky-700">
+          <code className="rounded bg-[var(--mm-surface-muted)] px-2 py-0.5 font-semibold text-[var(--mm-violet)]">
             {providerInfo.embedding_backend || "loading..."}
           </code>
         </p>
-        <div className="grid gap-3 md:grid-cols-2 text-xs">
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-slate-600">
-            <div className="font-bold text-slate-900 mb-1">1. Grounded Retrieval (Zero Hallucination)</div>
-            Queries filter strictly by your <code className="text-indigo-700">user_id</code>, separate{" "}
-            <code className="text-emerald-700">current</code> vs. <code className="text-slate-700">historical</code>{" "}
-            records, enforce context isolation (<em>production</em> vs. <em>testing</em>), and surface unresolved conflicts.
-          </div>
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-slate-600">
-            <div className="font-bold text-slate-900 mb-1">2. Groq LLM + Deterministic Fallback</div>
-            With <code className="text-indigo-700">GROQ_API_KEY</code> set, MemoryMesh uses{" "}
-            <code className="text-indigo-700">openai/gpt-oss-120b</code> and Whisper{" "}
-            <code className="text-indigo-700">whisper-large-v3</code>. Without a key, the built-in multilingual rule
-            engine handles structured facts and English/Hindi/Hinglish queries seamlessly.
-          </div>
-        </div>
-      </div>
+      </InteractiveCard>
 
       <div>
-        <h2 className="mb-3 text-sm font-bold text-slate-900">Navigation: What Each Tab Does</h2>
+        <h2 className="mb-3 text-sm font-bold text-[var(--mm-text)]">Platform Modules</h2>
         <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
           {TAB_GUIDE.map(({ to, title, icon: Icon, summary }) => (
-            <Link
-              key={to}
-              to={to}
-              className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-indigo-300 hover:shadow-md"
-            >
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-xs font-bold text-slate-900">
-                  <Icon className="h-4 w-4 text-indigo-600" />
-                  {title}
-                </span>
-                <ArrowRight className="h-3.5 w-3.5 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-indigo-600" />
-              </div>
-              <p className="mt-2 text-xs text-slate-500 leading-relaxed">{summary}</p>
+            <Link key={to} to={to} className="block">
+              <InteractiveCard className="group h-full p-4">
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-xs font-bold text-[var(--mm-text)]">
+                    <Icon className="h-4 w-4 text-[var(--mm-cyan)]" />
+                    {title}
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[var(--mm-text-muted)] transition group-hover:translate-x-0.5 group-hover:text-[var(--mm-cyan)]" />
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-[var(--mm-text-muted)]">{summary}</p>
+              </InteractiveCard>
             </Link>
           ))}
         </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+        <InteractiveCard className="p-5 space-y-4">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">Step A: Feed Sample Facts (Live Ingestion)</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Click these in order to run CREATE &rarr; UPDATE &rarr; COEXIST &rarr; REVIEW on your account.
+            <h2 className="text-sm font-bold text-[var(--mm-text)]">Step A: Feed Sample Facts (Live Ingestion)</h2>
+            <p className="mt-0.5 text-xs text-[var(--mm-text-muted)]">
+              Click these in order to trigger CREATE &rarr; UPDATE &rarr; COEXIST &rarr; REVIEW.
             </p>
           </div>
           <div className="space-y-2">
             {SAMPLE_INGESTIONS.map((item) => (
               <button
                 key={item.label}
+                type="button"
                 disabled={busy}
                 onClick={() => runSampleIngest(item.content, item.source_type)}
-                className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-left text-xs transition hover:border-indigo-300 hover:bg-indigo-50/40 disabled:opacity-50"
+                className="flex w-full items-center justify-between gap-3 rounded-xl border border-[var(--mm-border)] bg-[var(--mm-surface-muted)] px-3.5 py-2.5 text-left text-xs transition hover:border-[var(--mm-border-strong)] disabled:opacity-50"
               >
                 <div>
-                  <div className="font-bold text-indigo-700">{item.label}</div>
-                  <div className="text-slate-600 mt-0.5">
+                  <div className="font-bold text-[var(--mm-cyan)]">{item.label}</div>
+                  <div className="mt-0.5 text-[var(--mm-text-secondary)]">
                     &ldquo;{item.content}&rdquo; ({item.source_type})
                   </div>
                 </div>
-                <Play className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                <Play className="h-3.5 w-3.5 shrink-0 text-[var(--mm-text-muted)]" />
               </button>
             ))}
           </div>
           {ingestLog && (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
+            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs font-medium text-emerald-400">
               {ingestLog}
             </div>
           )}
-        </div>
+        </InteractiveCard>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+        <InteractiveCard className="p-5 space-y-4">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">Step B: Test Queries &amp; Inspect Exact JSON</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Click any sample question or enter your own to inspect the full <code className="text-indigo-700">/api/v1/query</code> response.
+            <h2 className="text-sm font-bold text-[var(--mm-text)]">Step B: Query Lab &amp; JSON Inspector</h2>
+            <p className="mt-0.5 text-xs text-[var(--mm-text-muted)]">
+              Test English or Hinglish queries and inspect the full standardized response.
             </p>
           </div>
 
@@ -268,9 +255,10 @@ export const GuidePage: React.FC = () => {
             {SAMPLE_QUERIES.map((sq) => (
               <button
                 key={sq.label}
+                type="button"
                 disabled={busy}
                 onClick={() => runQuery(sq.query)}
-                className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-medium text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                className="rounded-full border border-[var(--mm-border)] bg-[var(--mm-surface-muted)] px-3 py-1 text-[11px] font-medium text-[var(--mm-text-secondary)] hover:border-[var(--mm-border-strong)] hover:text-[var(--mm-cyan)]"
               >
                 {sq.label}
               </button>
@@ -288,37 +276,36 @@ export const GuidePage: React.FC = () => {
               type="text"
               value={queryText}
               onChange={(e) => setQueryText(e.target.value)}
-              className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
+              className="flex-1 rounded-xl border border-[var(--mm-border)] bg-[var(--mm-surface-muted)] px-3 py-2 text-xs text-[var(--mm-text)] focus:border-[var(--mm-cyan)] focus:outline-none"
               placeholder="Ask anything about your stored memories..."
             />
-            <button
-              type="submit"
-              disabled={busy}
-              className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-500 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:opacity-95"
-            >
+            <MagneticButton type="submit" disabled={busy} className="px-3.5 py-2 text-xs">
               <Send className="h-3.5 w-3.5" />
               <span>Query</span>
-            </button>
+            </MagneticButton>
           </form>
 
           {queryResult && (
             <div className="space-y-2.5 text-xs">
-              <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                  <span className="font-bold text-slate-900">Answer ({queryResult.answer.language})</span>
-                  <span className="text-[11px] text-indigo-700">
+              <div className="rounded-xl border border-[var(--mm-border-strong)] bg-[var(--mm-cyan-soft)] p-3.5">
+                <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-bold text-[var(--mm-text)]">
+                    Answer ({queryResult.answer.language})
+                  </span>
+                  <span className="text-[11px] text-[var(--mm-cyan)]">
                     status: <strong>{queryResult.retrieval_status}</strong> &bull; scope:{" "}
-                    <strong>{queryResult.temporal_scope}</strong> &bull; conf: {queryResult.answer.confidence}
+                    <strong>{queryResult.temporal_scope}</strong> &bull; conf:{" "}
+                    {queryResult.answer.confidence}
                   </span>
                 </div>
-                <p className="text-slate-800">{queryResult.answer.text}</p>
+                <p className="text-[var(--mm-text)]">{queryResult.answer.text}</p>
               </div>
-              <pre className="max-h-60 overflow-auto rounded-xl border border-slate-200 bg-slate-900 p-3 text-[11px] text-slate-100">
+              <pre className="max-h-60 overflow-auto rounded-xl border border-[var(--mm-border)] bg-[var(--mm-bg)] p-3 text-[11px] text-[var(--mm-text-secondary)]">
                 {JSON.stringify(queryResult, null, 2)}
               </pre>
             </div>
           )}
-        </div>
+        </InteractiveCard>
       </div>
     </div>
   );

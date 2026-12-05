@@ -130,6 +130,12 @@ async def transcribe_audio_upload(
     provider: LLMProvider = Depends(get_provider),
 ) -> dict:
     safe_name, ext, size_bytes, storage_path = await save_user_upload(current_user.id, file)
+    if size_bytes == 0:
+        delete_stored_file(storage_path)
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Recorded audio file is empty. Please speak before stopping.",
+        )
 
     attachment = Attachment(
         user_id=current_user.id,
@@ -146,6 +152,7 @@ async def transcribe_audio_upload(
     try:
         transcription = provider.transcribe_audio(storage_path, safe_name, language=language)
     except Exception as exc:
+        delete_stored_file(storage_path)
         attachment.processing_status = "failed"
         db.commit()
         raise HTTPException(

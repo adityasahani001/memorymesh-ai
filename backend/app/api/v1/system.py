@@ -10,7 +10,7 @@ from app.api.deps import get_current_user, get_provider
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.metrics import metrics
-from app.models.conversation import Conversation
+from app.models.conversation import Conversation, Message
 from app.models.memory import Conflict, Memory, MemoryEvent
 from app.models.source import Source
 from app.models.user import User
@@ -113,6 +113,54 @@ def dashboard_stats(
     settings = get_settings()
     groq_configured = bool(settings.groq_api_key and settings.groq_api_key.strip())
 
+    disputed_memories = db.scalar(
+        select(func.count(Memory.id)).where(
+            Memory.owner_id == current_user.id, Memory.status == "disputed"
+        )
+    ) or 0
+    archived_memories = db.scalar(
+        select(func.count(Memory.id)).where(
+            Memory.owner_id == current_user.id, Memory.status == "archived"
+        )
+    ) or 0
+
+    all_events = list(
+        db.scalars(
+            select(MemoryEvent).where(MemoryEvent.owner_id == current_user.id)
+        ).all()
+    )
+    lifecycle_counts: dict[str, int] = {}
+    daily_counts: dict[str, dict[str, int]] = {}
+    for ev in all_events:
+        lifecycle_counts[ev.event_type] = lifecycle_counts.get(ev.event_type, 0) + 1
+        day = ev.created_at.date().isoformat()
+        bucket = daily_counts.setdefault(day, {"date": day, "updates": 0, "conflicts": 0, "created": 0})  # type: ignore[dict-item]
+        if ev.event_type in ("CREATED", "COEXISTED"):
+            bucket["created"] += 1
+        elif ev.event_type in ("UPDATED", "SUPERSEDED", "MERGED"):
+            bucket["updates"] += 1
+        elif ev.event_type in ("DISPUTED", "RESOLVED"):
+            bucket["conflicts"] += 1
+
+    conv_summaries = []
+    for c in recent_convs:
+        msg_count = db.scalar(select(func.count(Message.id)).where(Message.conversation_id == c.id)) or 0
+        last_msg = db.scalar(
+            select(Message.content)
+            .where(Message.conversation_id == c.id)
+            .order_by(Message.created_at.desc())
+            .limit(1)
+        )
+        conv_summaries.append(
+            {
+                "id": c.id,
+                "title": c.title,
+                "updated_at": c.updated_at.isoformat(),
+                "message_count": int(msg_count),
+                "last_message_preview": (last_msg[:100] + "...") if last_msg and len(last_msg) > 100 else (last_msg or ""),
+            }
+        )
+
     return {
         "total_memories": int(total_memories),
         "current_memories": int(current_memories),
@@ -122,6 +170,15 @@ def dashboard_stats(
         "embedding_backend": embedding_service.backend_name,
         "groq_configured": groq_configured,
         "active_llm_provider": f"groq ({settings.groq_model})" if groq_configured else "deterministic_fallback (rule-engine-v1)",
+        "active_model": settings.groq_model if groq_configured else "rule-engine-v1",
+        "memory_status_breakdown": {
+            "current": int(current_memories),
+            "historical": int(historical_memories),
+            "disputed": int(disputed_memories),
+            "archived": int(archived_memories),
+        },
+        "lifecycle_event_counts": lifecycle_counts,
+        "daily_activity": [daily_counts[k] for k in sorted(daily_counts.keys())[-14:]],
         "recent_activity": [
             {
                 "id": ev.id,
@@ -135,14 +192,7 @@ def dashboard_stats(
             }
             for ev, mem in recent_events
         ],
-        "recent_conversations": [
-            {
-                "id": c.id,
-                "title": c.title,
-                "updated_at": c.updated_at.isoformat(),
-            }
-            for c in recent_convs
-        ],
+        "recent_conversations": conv_summaries,
     }
 
 

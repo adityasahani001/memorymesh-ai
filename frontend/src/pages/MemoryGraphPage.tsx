@@ -10,17 +10,29 @@ import {
 import "@xyflow/react/dist/style.css";
 import { api } from "../api/client";
 import type { GraphNodeData, MemoryGraphResponse } from "../api/types";
+import { InteractiveCard } from "../components/InteractiveCard";
+import { useTheme } from "../context/ThemeContext";
 
-const NODE_COLORS: Record<string, { bg: string; border: string; text: string }> = {
-  entity: { bg: "#eef2ff", border: "#6366f1", text: "#312e81" },
-  memory_current: { bg: "#ecfdf5", border: "#10b981", text: "#064e3b" },
+const DARK_COLORS: Record<string, { bg: string; border: string; text: string }> = {
+  entity: { bg: "#1e1b4b", border: "#8b5cf6", text: "#ede9fe" },
+  memory_current: { bg: "#064e3b", border: "#10b981", text: "#d1fae5" },
+  memory_historical: { bg: "#1e293b", border: "#64748b", text: "#cbd5e1" },
+  memory_disputed: { bg: "#4c0519", border: "#ef4444", text: "#ffe4e6" },
+  source: { bg: "#083344", border: "#22d3ee", text: "#cffafe" },
+  conflict: { bg: "#451a03", border: "#f59e0b", text: "#fef3c7" },
+};
+
+const LIGHT_COLORS: Record<string, { bg: string; border: string; text: string }> = {
+  entity: { bg: "#eef2ff", border: "#7c3aed", text: "#312e81" },
+  memory_current: { bg: "#ecfdf5", border: "#059669", text: "#064e3b" },
   memory_historical: { bg: "#f1f5f9", border: "#94a3b8", text: "#334155" },
-  memory_disputed: { bg: "#fff1f2", border: "#f43f5e", text: "#881337" },
-  source: { bg: "#f0f9ff", border: "#0ea5e9", text: "#0c4a6e" },
-  conflict: { bg: "#fffbeb", border: "#f59e0b", text: "#78350f" },
+  memory_disputed: { bg: "#fff1f2", border: "#dc2626", text: "#881337" },
+  source: { bg: "#ecfeff", border: "#0891b2", text: "#164e63" },
+  conflict: { bg: "#fffbeb", border: "#d97706", text: "#78350f" },
 };
 
 export const MemoryGraphPage: React.FC = () => {
+  const { theme } = useTheme();
   const [graphData, setGraphData] = useState<MemoryGraphResponse | null>(null);
   const [statusFilter, setStatusFilter] = useState("all");
   const [includeSources, setIncludeSources] = useState(true);
@@ -32,6 +44,7 @@ export const MemoryGraphPage: React.FC = () => {
 
   const { nodes, edges } = useMemo(() => {
     if (!graphData) return { nodes: [] as Node[], edges: [] as Edge[] };
+    const paletteMap = theme === "dark" ? DARK_COLORS : LIGHT_COLORS;
 
     const groups: Record<string, GraphNodeData[]> = {
       entity: [],
@@ -54,7 +67,7 @@ export const MemoryGraphPage: React.FC = () => {
     Object.entries(groups).forEach(([ntype, list]) => {
       list.forEach((n, idx) => {
         const key = ntype === "memory" ? `memory_${n.status || "current"}` : ntype;
-        const palette = NODE_COLORS[key] || NODE_COLORS.memory_historical;
+        const palette = paletteMap[key] || paletteMap.memory_historical;
         rfNodes.push({
           id: n.id,
           position: { x: 60 + idx * 250, y: rowY[ntype] ?? 200 },
@@ -68,7 +81,6 @@ export const MemoryGraphPage: React.FC = () => {
             fontSize: "12px",
             fontWeight: 600,
             width: 220,
-            boxShadow: "0 1px 3px rgba(15, 23, 42, 0.08)",
           },
         });
       });
@@ -83,35 +95,36 @@ export const MemoryGraphPage: React.FC = () => {
       style: {
         stroke:
           e.relationship_type === "CONTRADICTS"
-            ? "#f43f5e"
+            ? "#ef4444"
             : e.relationship_type === "SUPERSEDES"
-            ? "#6366f1"
+            ? "#8b5cf6"
             : e.relationship_type === "COEXISTS_WITH"
-            ? "#0d9488"
-            : "#94a3b8",
+            ? "#10b981"
+            : "#64748b",
         strokeWidth: 1.8,
       },
-      labelStyle: { fill: "#475569", fontSize: 10, fontWeight: 600 },
+      labelStyle: { fill: theme === "dark" ? "#cbd5e1" : "#475569", fontSize: 10, fontWeight: 600 },
     }));
 
     return { nodes: rfNodes, edges: rfEdges };
-  }, [graphData]);
+  }, [graphData, theme]);
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Interactive Memory Graph</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-2xl font-bold text-[var(--mm-text)]">Interactive Memory Graph</h1>
+          <p className="text-sm text-[var(--mm-text-muted)]">
             Visualize entities, current &amp; historical facts, SUPERSEDES chains, conflicts, and sources.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <select
+            aria-label="Filter graph nodes by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-xs"
+            className="rounded-xl border border-[var(--mm-border)] bg-[var(--mm-surface)] px-3 py-2 text-xs font-medium text-[var(--mm-text-secondary)]"
           >
             <option value="all">All Statuses</option>
             <option value="current">Current Only</option>
@@ -119,12 +132,11 @@ export const MemoryGraphPage: React.FC = () => {
             <option value="disputed">Disputed Only</option>
           </select>
 
-          <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
+          <label className="flex items-center gap-2 text-xs font-medium text-[var(--mm-text-secondary)]">
             <input
               type="checkbox"
               checked={includeSources}
               onChange={(e) => setIncludeSources(e.target.checked)}
-              className="rounded border-slate-300"
             />
             <span>Show Sources</span>
           </label>
@@ -132,7 +144,7 @@ export const MemoryGraphPage: React.FC = () => {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-4">
-        <div className="lg:col-span-3 h-[560px] rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <InteractiveCard interactive={false} className="h-[560px] overflow-hidden lg:col-span-3">
           <ReactFlow
             nodes={nodes}
             edges={edges}
@@ -142,16 +154,19 @@ export const MemoryGraphPage: React.FC = () => {
               if (raw) setSelectedNode(raw);
             }}
           >
-            <Background color="#cbd5e1" gap={20} />
+            <Background color={theme === "dark" ? "#1e293b" : "#cbd5e1"} gap={20} />
             <Controls />
-            <MiniMap nodeColor="#6366f1" maskColor="rgba(241, 245, 249, 0.7)" />
+            <MiniMap
+              nodeColor="#22d3ee"
+              maskColor={theme === "dark" ? "rgba(6, 10, 20, 0.72)" : "rgba(241, 245, 249, 0.72)"}
+            />
           </ReactFlow>
-        </div>
+        </InteractiveCard>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-4 text-xs">
+        <InteractiveCard className="p-4 space-y-4 text-xs">
           <div>
-            <h2 className="text-sm font-bold text-slate-900">Graph Telemetry</h2>
-            <div className="mt-2 space-y-1 text-slate-600">
+            <h2 className="text-sm font-bold text-[var(--mm-text)]">Graph Telemetry</h2>
+            <div className="mt-2 space-y-1 text-[var(--mm-text-secondary)]">
               <div>Nodes: {graphData?.stats.node_count ?? 0}</div>
               <div>Edges: {graphData?.stats.edge_count ?? 0}</div>
               <div>Current: {graphData?.stats.current_memories ?? 0}</div>
@@ -160,25 +175,27 @@ export const MemoryGraphPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="border-t border-slate-100 pt-3">
-            <h3 className="font-bold text-slate-900 mb-2">Selected Node</h3>
+          <div className="border-t border-[var(--mm-border)] pt-3">
+            <h3 className="mb-2 font-bold text-[var(--mm-text)]">Selected Node</h3>
             {selectedNode ? (
-              <div className="space-y-1.5 text-slate-600">
-                <div><span className="text-slate-400">Type:</span> {selectedNode.node_type}</div>
-                <div><span className="text-slate-400">Label:</span> {selectedNode.label}</div>
+              <div className="space-y-1.5 text-[var(--mm-text-secondary)]">
+                <div><span className="text-[var(--mm-text-muted)]">Type:</span> {selectedNode.node_type}</div>
+                <div><span className="text-[var(--mm-text-muted)]">Label:</span> {selectedNode.label}</div>
                 {selectedNode.status && (
-                  <div><span className="text-slate-400">Status:</span> {selectedNode.status}</div>
+                  <div><span className="text-[var(--mm-text-muted)]">Status:</span> {selectedNode.status}</div>
                 )}
-                <pre className="mt-2 max-h-60 overflow-auto rounded-xl bg-slate-900 p-2.5 text-[11px] text-sky-200">
+                <pre className="mt-2 max-h-60 overflow-auto rounded-xl border border-[var(--mm-border)] bg-[var(--mm-bg)] p-2.5 text-[11px] text-[var(--mm-cyan)]">
                   {JSON.stringify(selectedNode.data, null, 2)}
                 </pre>
               </div>
             ) : (
-              <p className="text-slate-500">Click any node in the graph to inspect details.</p>
+              <p className="text-[var(--mm-text-muted)]">Click any node in the graph to inspect details.</p>
             )}
           </div>
-        </div>
+        </InteractiveCard>
       </div>
     </div>
   );
 };
+
+export default MemoryGraphPage;

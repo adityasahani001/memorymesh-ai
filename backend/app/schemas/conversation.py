@@ -23,6 +23,7 @@ class ConversationOut(BaseModel):
     created_at: datetime
     updated_at: datetime
     message_count: int = 0
+    last_message_preview: Optional[str] = None
 
     model_config = {"from_attributes": True}
 

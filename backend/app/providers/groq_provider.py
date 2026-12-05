@@ -289,8 +289,9 @@ class GroqProvider(LLMProvider):
             "model": self.settings.groq_audio_model,
             "response_format": "verbose_json",
         }
-        if language:
-            data["language"] = language
+        # Groq Whisper accepts ISO-639-1 codes; omit non-standard codes like 'hinglish' so Whisper auto-detects
+        if language and language.lower() in {"en", "hi", "es", "pt", "fr", "de"}:
+            data["language"] = language.lower()
 
         with open(file_path, "rb") as audio_file:
             files = {"file": (filename, audio_file)}

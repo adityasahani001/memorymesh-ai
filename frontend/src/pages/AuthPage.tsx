@@ -1,42 +1,18 @@
 import React, { useState } from "react";
-import {
-  Brain,
-  CheckCircle2,
-  GitFork,
-  Lock,
-  Mail,
-  ShieldAlert,
-  Sparkles,
-  User,
-} from "lucide-react";
+import { Brain, Eye, EyeOff, Lock, Mail, Moon, ShieldCheck, Sparkles, Sun, User } from "lucide-react";
+import { InteractiveCard } from "../components/InteractiveCard";
+import { MagneticButton } from "../components/MagneticButton";
+import { NeuralCanvas } from "../components/NeuralCanvas";
 import { useAuth } from "../context/AuthContext";
-
-const WORKFLOW_HIGHLIGHTS = [
-  {
-    step: "01",
-    title: "Multilingual & Multimodal Ingestion",
-    desc: "Feed chat, PDF/DOCX reports, voice recordings, and API events in English, Hindi, or Hinglish.",
-    icon: Sparkles,
-  },
-  {
-    step: "02",
-    title: "Conflict & Context Engine",
-    desc: "Separates outdated migrations (UPDATE), parallel environments (COEXIST), duplicates (MERGE), and unreliable rumors (REVIEW).",
-    icon: ShieldAlert,
-  },
-  {
-    step: "03",
-    title: "Interactive Graph & Provenance",
-    desc: "Every fact stays linked to its original sources, validity interval, and SUPERSEDES history.",
-    icon: GitFork,
-  },
-];
+import { useTheme } from "../context/ThemeContext";
 
 export const AuthPage: React.FC = () => {
   const { login, register } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [mode, setMode] = useState<"login" | "register" | "forgot">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [name, setName] = useState("");
   const [language, setLanguage] = useState("en");
   const [error, setError] = useState("");
@@ -49,8 +25,12 @@ export const AuthPage: React.FC = () => {
     setInfo("");
     if (mode === "forgot") {
       setInfo(
-        "Password reset emails require an SMTP provider in deployment. For testing, register a new isolated workspace account."
+        "Password reset emails require an SMTP integration in your deployment. To test immediately, create a new isolated workspace account."
       );
+      return;
+    }
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters.");
       return;
     }
     setSubmitting(true);
@@ -68,206 +48,251 @@ export const AuthPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/40 to-sky-50/60 px-4 py-10 lg:px-10">
-      <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-12">
-        <div className="space-y-7 lg:col-span-7">
-          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <span>SNH-AI-03 &bull; Conflict-Aware Long-Term AI Memory</span>
+    <div className="relative flex min-h-screen flex-col bg-[var(--mm-bg)] text-[var(--mm-text)] lg:flex-row">
+      <div className="mm-global-spotlight" />
+
+      {/* Top-right theme switcher */}
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label="Toggle theme"
+        className="fixed right-4 top-4 z-40 inline-flex items-center gap-1.5 rounded-xl border border-[var(--mm-border)] bg-[var(--mm-surface)] px-3 py-1.5 text-xs font-medium text-[var(--mm-text-secondary)] shadow-sm hover:border-[var(--mm-border-strong)]"
+      >
+        {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+        <span>{theme === "dark" ? "Light" : "Dark"}</span>
+      </button>
+
+      {/* LEFT SECTION: Neural Intelligence Experience */}
+      <section className="relative flex flex-1 flex-col justify-between overflow-hidden border-b border-[var(--mm-border)] bg-[#060a14] p-8 text-slate-100 lg:border-b-0 lg:border-r lg:p-12">
+        <div className="pointer-events-none absolute inset-0">
+          <NeuralCanvas density={34} />
+          <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-cyan-500/15 blur-3xl" />
+          <div className="absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-violet-600/15 blur-3xl" />
+        </div>
+
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-violet-500 shadow-lg shadow-cyan-500/20">
+            <Brain className="h-5 w-5 text-slate-950" />
+          </div>
+          <div>
+            <div className="text-lg font-bold tracking-tight text-white">MemoryMesh</div>
+            <div className="text-[11px] font-medium text-cyan-300">
+              Conflict-Aware AI Memory Infrastructure
+            </div>
+          </div>
+        </div>
+
+        <div className="relative z-10 my-10 max-w-xl space-y-6">
+          <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3 py-1 text-xs font-medium text-cyan-300">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            <span>Temporal Validity &bull; Provenance &bull; Conflict Resolution</span>
           </div>
 
-          <div className="space-y-3">
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl leading-tight">
-              AI Memory That Knows{" "}
-              <span className="bg-gradient-to-r from-indigo-600 to-sky-500 bg-clip-text text-transparent">
-                What Changed &amp; Why
-              </span>
-            </h1>
-            <p className="max-w-xl text-base text-slate-600 leading-relaxed">
-              MemoryMesh replaces naive &ldquo;Store &rarr; Retrieve&rdquo; RAG with an active lifecycle engine:
-              tracking temporal validity, resolving contradictions, isolating contexts, and preserving source provenance.
+          <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl leading-tight">
+            Your knowledge.{" "}
+            <span className="bg-gradient-to-r from-cyan-300 via-sky-400 to-violet-400 bg-clip-text text-transparent">
+              Connected. Remembered. Understood.
+            </span>
+          </h1>
+
+          <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
+            Unlike passive vector stores, MemoryMesh tracks how facts change over time, separates
+            parallel contexts, detects contradictions from unreliable sources, and preserves
+            complete provenance across every conversation and document.
+          </p>
+
+          {/* Procedural memory graph preview */}
+          <div className="grid gap-3 pt-2 sm:grid-cols-3">
+            {[
+              { label: "Python 3.12", tag: "CURRENT", border: "border-emerald-500/35", color: "text-emerald-300" },
+              { label: "SUPERSEDES -> 3.10", tag: "HISTORICAL", border: "border-violet-500/35", color: "text-violet-300" },
+              { label: "Testing Env: 3.10", tag: "COEXISTS", border: "border-cyan-500/35", color: "text-cyan-300" },
+            ].map((node) => (
+              <div
+                key={node.label}
+                className={`rounded-xl border ${node.border} bg-slate-900/75 p-3 backdrop-blur-xs`}
+              >
+                <div className={`text-[10px] font-bold tracking-wider ${node.color}`}>{node.tag}</div>
+                <div className="mt-1 text-xs font-semibold text-white">{node.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="relative z-10 flex flex-wrap gap-5 text-xs text-slate-400">
+          <span>Groq LLM + Whisper Audio</span>
+          <span>&bull;</span>
+          <span>PostgreSQL + pgvector</span>
+          <span>&bull;</span>
+          <span>Strict Per-User Isolation</span>
+        </div>
+      </section>
+
+      {/* RIGHT SECTION: Authentication Panel */}
+      <section className="relative z-10 flex flex-1 items-center justify-center p-6 sm:p-10 lg:max-w-xl">
+        <InteractiveCard className="w-full max-w-md rounded-3xl p-7 sm:p-8">
+          <div className="mb-6">
+            <h2 className="text-xl font-bold text-[var(--mm-text)]">
+              {mode === "login"
+                ? "Sign in to your workspace"
+                : mode === "register"
+                ? "Create your memory workspace"
+                : "Account recovery"}
+            </h2>
+            <p className="mt-1 text-xs text-[var(--mm-text-muted)]">
+              Every workspace has strictly isolated conversations, sources, and memories.
             </p>
           </div>
 
-          <div className="grid gap-3.5 sm:grid-cols-3">
-            {WORKFLOW_HIGHLIGHTS.map(({ step, title, desc, icon: Icon }) => (
-              <div
-                key={step}
-                className="rounded-2xl border border-slate-200/80 bg-white/90 p-4 shadow-sm"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                    <Icon className="h-4 w-4" />
-                  </div>
-                  <span className="text-xs font-bold text-slate-300">{step}</span>
-                </div>
-                <h3 className="mt-3 text-xs font-bold text-slate-900">{title}</h3>
-                <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{desc}</p>
-              </div>
-            ))}
+          <div className="mb-6 grid grid-cols-2 rounded-xl border border-[var(--mm-border)] bg-[var(--mm-surface-muted)] p-1">
+            <button
+              type="button"
+              onClick={() => { setMode("login"); setError(""); setInfo(""); }}
+              className={`rounded-lg py-2 text-xs font-semibold transition ${
+                mode === "login"
+                  ? "bg-[var(--mm-surface)] text-[var(--mm-cyan)] shadow-xs"
+                  : "text-[var(--mm-text-muted)] hover:text-[var(--mm-text)]"
+              }`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => { setMode("register"); setError(""); setInfo(""); }}
+              className={`rounded-lg py-2 text-xs font-semibold transition ${
+                mode === "register"
+                  ? "bg-[var(--mm-surface)] text-[var(--mm-cyan)] shadow-xs"
+                  : "text-[var(--mm-text-muted)] hover:text-[var(--mm-text)]"
+              }`}
+            >
+              Create Account
+            </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600">
-            {[
-              "Per-User Data Isolation",
-              "PostgreSQL + pgvector",
-              "React Flow Memory Graph",
-              "12-Scenario Eval Suite",
-            ].map((pill) => (
-              <span key={pill} className="inline-flex items-center gap-1.5 font-medium">
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                {pill}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="lg:col-span-5">
-          <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-xl shadow-indigo-950/5 sm:p-8">
-            <div className="mb-6 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-sky-500 shadow-md shadow-indigo-500/25">
-                <Brain className="h-6 w-6 text-white" />
-              </div>
-              <div>
-                <div className="text-lg font-bold text-slate-900">MemoryMesh Workspace</div>
-                <div className="text-xs text-slate-500">Sign in or create an isolated memory space</div>
-              </div>
+          {error && (
+            <div role="alert" className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-400">
+              {error}
             </div>
-
-            <div className="mb-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
-              <button
-                type="button"
-                onClick={() => { setMode("login"); setError(""); setInfo(""); }}
-                className={`rounded-lg py-2 text-xs font-semibold transition ${
-                  mode === "login"
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-500 hover:text-slate-900"
-                }`}
-              >
-                Sign In
-              </button>
-              <button
-                type="button"
-                onClick={() => { setMode("register"); setError(""); setInfo(""); }}
-                className={`rounded-lg py-2 text-xs font-semibold transition ${
-                  mode === "register"
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-500 hover:text-slate-900"
-                }`}
-              >
-                Create Account
-              </button>
+          )}
+          {info && (
+            <div role="status" className="mb-4 rounded-xl border border-[var(--mm-border-strong)] bg-[var(--mm-cyan-soft)] px-3.5 py-2.5 text-xs font-medium text-[var(--mm-cyan)]">
+              {info}
             </div>
+          )}
 
-            {error && (
-              <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
-                {error}
-              </div>
-            )}
-            {info && (
-              <div className="mb-4 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs font-medium text-sky-700">
-                {info}
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {mode === "register" && (
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">Full Name</label>
-                  <div className="relative">
-                    <User className="absolute left-3.5 top-2.5 h-4 w-4 text-slate-400" />
-                    <input
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Alex Mercer"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
-                    />
-                  </div>
-                </div>
-              )}
-
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {mode === "register" && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">Email</label>
+                <label htmlFor="auth-name" className="mb-1.5 block text-xs font-semibold text-[var(--mm-text-secondary)]">
+                  Full Name
+                </label>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-2.5 h-4 w-4 text-slate-400" />
+                  <User className="absolute left-3.5 top-2.5 h-4 w-4 text-[var(--mm-text-muted)]" />
                   <input
-                    type="email"
+                    id="auth-name"
+                    type="text"
                     required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@organization.com"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Alex Mercer"
+                    className="w-full rounded-xl border border-[var(--mm-border)] bg-[var(--mm-surface-muted)] py-2.5 pl-10 pr-3 text-sm text-[var(--mm-text)] focus:border-[var(--mm-cyan)] focus:outline-none"
                   />
                 </div>
               </div>
+            )}
 
-              {mode !== "forgot" && (
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">Password</label>
-                  <div className="relative">
-                    <Lock className="absolute left-3.5 top-2.5 h-4 w-4 text-slate-400" />
-                    <input
-                      type="password"
-                      required
-                      minLength={8}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="At least 8 characters"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {mode === "register" && (
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">Preferred Language</label>
-                  <select
-                    value={language}
-                    onChange={(e) => setLanguage(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none"
-                  >
-                    <option value="en">English (en)</option>
-                    <option value="hi">Hindi (hi)</option>
-                    <option value="hinglish">Hinglish (hinglish)</option>
-                    <option value="es">Spanish (es)</option>
-                    <option value="pt">Portuguese (pt)</option>
-                  </select>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-500 py-3 text-sm font-semibold text-white shadow-md shadow-indigo-500/25 transition hover:opacity-95 disabled:opacity-50"
-              >
-                <Sparkles className="h-4 w-4" />
-                <span>
-                  {submitting
-                    ? "Please wait..."
-                    : mode === "login"
-                    ? "Enter Workspace"
-                    : mode === "register"
-                    ? "Create Free Memory Workspace"
-                    : "Show Reset Guidance"}
-                </span>
-              </button>
-            </form>
-
-            <div className="mt-4 text-center">
-              <button
-                type="button"
-                onClick={() => setMode(mode === "forgot" ? "login" : "forgot")}
-                className="text-xs font-medium text-slate-500 hover:text-indigo-600"
-              >
-                {mode === "forgot" ? "Back to sign in" : "Forgot password?"}
-              </button>
+            <div>
+              <label htmlFor="auth-email" className="mb-1.5 block text-xs font-semibold text-[var(--mm-text-secondary)]">
+                Email Address
+              </label>
+              <div className="relative">
+                <Mail className="absolute left-3.5 top-2.5 h-4 w-4 text-[var(--mm-text-muted)]" />
+                <input
+                  id="auth-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@organization.com"
+                  className="w-full rounded-xl border border-[var(--mm-border)] bg-[var(--mm-surface-muted)] py-2.5 pl-10 pr-3 text-sm text-[var(--mm-text)] focus:border-[var(--mm-cyan)] focus:outline-none"
+                />
+              </div>
             </div>
+
+            {mode !== "forgot" && (
+              <div>
+                <label htmlFor="auth-password" className="mb-1.5 block text-xs font-semibold text-[var(--mm-text-secondary)]">
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock className="absolute left-3.5 top-2.5 h-4 w-4 text-[var(--mm-text-muted)]" />
+                  <input
+                    id="auth-password"
+                    type={showPassword ? "text" : "password"}
+                    required
+                    minLength={8}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="At least 8 characters"
+                    className="w-full rounded-xl border border-[var(--mm-border)] bg-[var(--mm-surface-muted)] py-2.5 pl-10 pr-10 text-sm text-[var(--mm-text)] focus:border-[var(--mm-cyan)] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-3 top-2.5 text-[var(--mm-text-muted)] hover:text-[var(--mm-cyan)]"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {mode === "register" && (
+              <div>
+                <label htmlFor="auth-lang" className="mb-1.5 block text-xs font-semibold text-[var(--mm-text-secondary)]">
+                  Preferred Language
+                </label>
+                <select
+                  id="auth-lang"
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value)}
+                  className="w-full rounded-xl border border-[var(--mm-border)] bg-[var(--mm-surface-muted)] px-3.5 py-2.5 text-sm text-[var(--mm-text)] focus:border-[var(--mm-cyan)] focus:outline-none"
+                >
+                  <option value="en">English (en)</option>
+                  <option value="hi">Hindi (hi)</option>
+                  <option value="hinglish">Hinglish (hinglish)</option>
+                  <option value="es">Spanish (es)</option>
+                  <option value="pt">Portuguese (pt)</option>
+                </select>
+              </div>
+            )}
+
+            <MagneticButton type="submit" disabled={submitting} className="w-full py-3 text-sm">
+              <Sparkles className="h-4 w-4" />
+              <span>
+                {submitting
+                  ? "Authenticating..."
+                  : mode === "login"
+                  ? "Sign In"
+                  : mode === "register"
+                  ? "Create Isolated Workspace"
+                  : "View Recovery Instructions"}
+              </span>
+            </MagneticButton>
+          </form>
+
+          <div className="mt-5 text-center">
+            <button
+              type="button"
+              onClick={() => setMode(mode === "forgot" ? "login" : "forgot")}
+              className="text-xs font-medium text-[var(--mm-text-muted)] hover:text-[var(--mm-cyan)]"
+            >
+              {mode === "forgot" ? "Back to sign in" : "Forgot password?"}
+            </button>
           </div>
-        </div>
-      </div>
+        </InteractiveCard>
+      </section>
     </div>
   );
 };

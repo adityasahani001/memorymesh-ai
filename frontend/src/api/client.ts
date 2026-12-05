@@ -116,13 +116,26 @@ export const api = {
     return request<Record<string, unknown>>("/files/upload", { method: "POST", body: fd });
   },
 
-  transcribeAudio: (file: File, conversationId?: string, language?: string) => {
+  transcribeAudio: (
+    file: File,
+    conversationId?: string,
+    language?: string,
+    ingestMemories = false
+  ) => {
     const fd = new FormData();
     fd.append("file", file);
-    fd.append("ingest_memories", "true");
+    fd.append("ingest_memories", ingestMemories ? "true" : "false");
     if (conversationId) fd.append("conversation_id", conversationId);
     if (language) fd.append("language", language);
-    return request<Record<string, unknown>>("/audio/transcribe", { method: "POST", body: fd });
+    return request<{
+      success: boolean;
+      attachment_id: string;
+      transcript: string;
+      language: string;
+      duration: number | null;
+      audio_retained: boolean;
+      ingest_result: Record<string, unknown> | null;
+    }>("/audio/transcribe", { method: "POST", body: fd });
   },
 
   retrySource: (sourceId: string) =>

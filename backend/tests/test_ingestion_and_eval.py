@@ -85,3 +85,39 @@ def test_large_multi_paragraph_ingestion_extracts_all_facts(client: TestClient):
     assert data["memories_created"] == 15
     stored = client.get("/api/v1/memories", headers=headers).json()
     assert len(stored) == 15
+
+
+def test_audio_transcribe_pipeline_validation_and_edit_first_mode(client: TestClient):
+    headers = register_and_get_headers(client, "voice@example.com", "Voice User")
+
+    # Empty audio recording should return 400
+    empty_resp = client.post(
+        "/api/v1/audio/transcribe",
+        files={"file": ("empty.webm", BytesIO(b""), "audio/webm")},
+        data={"ingest_memories": "false"},
+        headers=headers,
+    )
+    assert empty_resp.status_code == 400
+
+    # Valid audio with ingest_memories=false returns transcript for composer editing without storing yet
+    with patch(
+        "app.providers.fallback_provider.FallbackRuleProvider.transcribe_audio",
+        return_value={
+            "text": "Server V uses Python 3.12 in production.",
+            "language": "en",
+            "duration": 2.4,
+            "model": "whisper-large-v3",
+        },
+    ):
+        resp = client.post(
+            "/api/v1/audio/transcribe",
+            files={"file": ("clip.webm", BytesIO(b"RIFFfakeaudiodata"), "audio/webm")},
+            data={"ingest_memories": "false"},
+            headers=headers,
+        )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["transcript"] == "Server V uses Python 3.12 in production."
+    assert body["ingest_result"] is None
+    assert body["audio_retained"] is False
+    assert client.get("/api/v1/memories", headers=headers).json() == []

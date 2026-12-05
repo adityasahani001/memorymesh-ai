@@ -47,10 +47,27 @@ export const ChatPage: React.FC = () => {
   const [streamingMsgId, setStreamingMsgId] = useState<string | null>(null);
   const [streamedText, setStreamedText] = useState("");
 
-  // Collapsible right intelligence panel
+  // Collapsible right intelligence panel (persisted per message id in localStorage)
   const [showContextPanel, setShowContextPanel] = useState(true);
-  const [turnIntelMap, setTurnIntelMap] = useState<Record<string, TurnIntelligence>>({});
+  const [turnIntelMap, setTurnIntelMap] = useState<Record<string, TurnIntelligence>>(() => {
+    try {
+      const saved = localStorage.getItem("memorymesh_chat_intel");
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
   const [selectedIntelMsgId, setSelectedIntelMsgId] = useState<string | null>(null);
+  const [loadingIntel, setLoadingIntel] = useState(false);
+
+  useEffect(() => {
+    try {
+      const entries = Object.entries(turnIntelMap).slice(-40);
+      localStorage.setItem("memorymesh_chat_intel", JSON.stringify(Object.fromEntries(entries)));
+    } catch {
+      // ignore quota errors
+    }
+  }, [turnIntelMap]);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
@@ -472,18 +489,31 @@ export const ChatPage: React.FC = () => {
                             >
                               <RotateCcw className="h-3 w-3" />
                             </button>
-                            {intel && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setSelectedIntelMsgId(m.id);
-                                  setShowContextPanel(true);
-                                }}
-                                className="rounded-md border border-[var(--mm-border)] bg-[var(--mm-cyan-soft)] px-1.5 py-0.5 font-semibold text-[var(--mm-cyan)]"
-                              >
-                                Inspect Evidence
-                              </button>
-                            )}
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                setShowContextPanel(true);
+                                setSelectedIntelMsgId(m.id);
+                                if (!intel) {
+                                  const prevUser = messages.slice(0, idx).reverse().find((pm) => pm.sender === "user");
+                                  if (prevUser) {
+                                    setLoadingIntel(true);
+                                    try {
+                                      const qr = await api.queryMemories({ query: prevUser.content });
+                                      setTurnIntelMap((prev) => ({
+                                        ...prev,
+                                        [m.id]: { decisions: [], queryResponse: qr },
+                                      }));
+                                    } finally {
+                                      setLoadingIntel(false);
+                                    }
+                                  }
+                                }
+                              }}
+                              className="rounded-md border border-[var(--mm-border)] bg-[var(--mm-cyan-soft)] px-1.5 py-0.5 font-semibold text-[var(--mm-cyan)]"
+                            >
+                              {intel ? "Inspect Evidence" : "Fetch Evidence"}
+                            </button>
                           </>
                         )}
                       </div>
@@ -627,7 +657,12 @@ export const ChatPage: React.FC = () => {
           </div>
 
           <div className="flex-1 space-y-4 overflow-y-auto p-4 text-xs">
-            {!activeIntel ? (
+            {loadingIntel ? (
+              <div className="flex items-center gap-2 text-[var(--mm-cyan)]">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <span>Retrieving memory provenance...</span>
+              </div>
+            ) : !activeIntel ? (
               <p className="text-[var(--mm-text-muted)]">
                 Send a message or click <strong>Inspect Evidence</strong> on an assistant turn to view referenced memories, historical context, conflicts, and sources.
               </p>
@@ -742,7 +777,7 @@ export const ChatPage: React.FC = () => {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
         >
           <div className="mm-card mm-page-enter w-full max-w-sm rounded-2xl p-6">
             <h3 className="text-base font-bold text-[var(--mm-text)]">Delete Conversation?</h3>

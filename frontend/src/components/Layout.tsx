@@ -164,7 +164,7 @@ export const Layout: React.FC = () => {
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div className="w-64 shadow-2xl">{sidebarContent}</div>
           <div
-            className="flex-1 bg-slate-950/60 backdrop-blur-xs"
+            className="flex-1 bg-slate-950/60 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
         </div>

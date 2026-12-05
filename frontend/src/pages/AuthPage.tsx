@@ -110,7 +110,7 @@ export const AuthPage: React.FC = () => {
             ].map((node) => (
               <div
                 key={node.label}
-                className={`rounded-xl border ${node.border} bg-slate-900/75 p-3 backdrop-blur-xs`}
+                className={`rounded-xl border ${node.border} bg-slate-900/75 p-3 backdrop-blur-sm`}
               >
                 <div className={`text-[10px] font-bold tracking-wider ${node.color}`}>{node.tag}</div>
                 <div className="mt-1 text-xs font-semibold text-white">{node.label}</div>
@@ -150,7 +150,7 @@ export const AuthPage: React.FC = () => {
               onClick={() => { setMode("login"); setError(""); setInfo(""); }}
               className={`rounded-lg py-2 text-xs font-semibold transition ${
                 mode === "login"
-                  ? "bg-[var(--mm-surface)] text-[var(--mm-cyan)] shadow-xs"
+                  ? "bg-[var(--mm-surface)] text-[var(--mm-cyan)] shadow-sm"
                   : "text-[var(--mm-text-muted)] hover:text-[var(--mm-text)]"
               }`}
             >
@@ -161,7 +161,7 @@ export const AuthPage: React.FC = () => {
               onClick={() => { setMode("register"); setError(""); setInfo(""); }}
               className={`rounded-lg py-2 text-xs font-semibold transition ${
                 mode === "register"
-                  ? "bg-[var(--mm-surface)] text-[var(--mm-cyan)] shadow-xs"
+                  ? "bg-[var(--mm-surface)] text-[var(--mm-cyan)] shadow-sm"
                   : "text-[var(--mm-text-muted)] hover:text-[var(--mm-text)]"
               }`}
             >

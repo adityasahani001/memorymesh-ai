@@ -293,8 +293,22 @@ class GroqProvider(LLMProvider):
         if language and language.lower() in {"en", "hi", "es", "pt", "fr", "de"}:
             data["language"] = language.lower()
 
+        ext_mime = {
+            ".webm": "audio/webm",
+            ".mp4": "audio/mp4",
+            ".m4a": "audio/mp4",
+            ".ogg": "audio/ogg",
+            ".wav": "audio/wav",
+            ".mp3": "audio/mpeg",
+        }
+        mime = "audio/webm"
+        for ext_key, mime_val in ext_mime.items():
+            if filename.lower().endswith(ext_key):
+                mime = mime_val
+                break
+
         with open(file_path, "rb") as audio_file:
-            files = {"file": (filename, audio_file)}
+            files = {"file": (filename, audio_file, mime)}
             with httpx.Client(timeout=max(self.settings.llm_timeout_seconds, 60.0)) as client:
                 resp = client.post(
                     f"{self.BASE_URL}/audio/transcriptions",
@@ -303,7 +317,8 @@ class GroqProvider(LLMProvider):
                     files=files,
                 )
         metrics.record_latency("audio_transcription_ms", (time.perf_counter() - started) * 1000)
-        resp.raise_for_status()
+        if resp.status_code >= 400:
+            raise RuntimeError(f"Groq Whisper HTTP {resp.status_code}: {resp.text[:300]}")
         payload = resp.json()
         return {
             "text": payload.get("text", "").strip(),

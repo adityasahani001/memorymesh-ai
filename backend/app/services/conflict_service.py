@@ -69,7 +69,8 @@ def assess_fact_against_matches(
     incoming_attr_norm = normalize_attribute(fact.attribute)
     incoming_valid_from = parse_evidence_datetime(fact.valid_from)
 
-    # Filter matches sharing the same entity + attribute (or semantic matches with identical non-empty context & attribute)
+    # Filter matches sharing the same entity + attribute (allow cross-entity semantic matching only for generic/aliased entities)
+    generic_entities = {"user", "server", "general"}
     same_key_matches = [
         m
         for m in matches
@@ -82,6 +83,10 @@ def assess_fact_against_matches(
             and normalize_attribute(m.memory.attribute) == incoming_attr_norm
             and bool(fact.context)
             and contexts_match(m.memory.context, fact.context)
+            and (
+                incoming_entity_norm in generic_entities
+                or normalize_identifier(m.memory.entity_name) in generic_entities
+            )
         )
     ]
 

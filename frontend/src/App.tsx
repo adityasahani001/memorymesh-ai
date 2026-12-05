@@ -19,7 +19,7 @@ const AppRoutes: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#090d16] text-sm text-slate-400">
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm font-medium text-slate-500">
         Initializing MemoryMesh...
       </div>
     );

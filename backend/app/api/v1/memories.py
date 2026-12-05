@@ -33,7 +33,7 @@ def list_memories(
     language: Optional[str] = Query(default=None),
     sort_by: str = Query(default="updated_at"),
     sort_dir: str = Query(default="desc"),
-    limit: int = Query(default=100, ge=1, le=500),
+    limit: int = Query(default=200, ge=1, le=1000),
     offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),

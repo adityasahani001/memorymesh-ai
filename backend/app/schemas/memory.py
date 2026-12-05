@@ -44,7 +44,7 @@ class FactExtractionBatch(BaseModel):
 
 
 class IngestRequest(BaseModel):
-    content: str = Field(min_length=1, max_length=50000)
+    content: str = Field(min_length=1, max_length=250000)
     source_type: str = Field(default="api_event", max_length=64)
     reliability_score: Optional[float] = Field(default=None, ge=0.0, le=1.0)
     entity_id: Optional[str] = None

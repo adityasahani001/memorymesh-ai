@@ -107,15 +107,52 @@ class FallbackRuleProvider(LLMProvider):
                 reasoning="Greeting or acknowledgement belongs only in conversation history.",
             )
 
+        segments = [
+            seg.strip()
+            for seg in re.split(r"(?:\r?\n)+|(?<=[.!?])\s+", cleaned)
+            if seg.strip()
+        ]
+        if not segments:
+            segments = [cleaned]
+
+        all_facts: list[ExtractedFact] = []
+        seen_keys: set[tuple[str, str, str, str]] = set()
+        for seg in segments:
+            for fact in self._extract_segment_facts(seg, language, context_hint):
+                key = (
+                    fact.entity.lower(),
+                    fact.attribute.lower(),
+                    (fact.normalized_value or fact.value).lower(),
+                    str(sorted((fact.context or {}).items())),
+                )
+                if key not in seen_keys:
+                    seen_keys.add(key)
+                    all_facts.append(fact)
+
+        return FactExtractionBatch(
+            should_store_memory=bool(all_facts),
+            facts=all_facts,
+            reasoning=(
+                f"Extracted {len(all_facts)} structured fact(s) across {len(segments)} segment(s)."
+                if all_facts
+                else "No durable structured facts identified."
+            ),
+        )
+
+    def _extract_segment_facts(
+        self,
+        cleaned: str,
+        language: str,
+        context_hint: Optional[dict[str, Any]] = None,
+    ) -> list[ExtractedFact]:
+        if not cleaned or _GREETING_PATTERN.match(cleaned):
+            return []
+
         # Questions should generally not create facts
         if cleaned.endswith("?") and not any(
             kw in cleaned.lower() for kw in ("uses ", "migrated", "kar raha", "completed", "started")
         ):
-            return FactExtractionBatch(
-                should_store_memory=False,
-                facts=[],
-                reasoning="Interrogative query; no factual assertion to store.",
-            )
+            return []
 
         facts: list[ExtractedFact] = []
         ctx = _extract_context(cleaned, context_hint)
@@ -290,11 +327,7 @@ class FallbackRuleProvider(LLMProvider):
                     )
                 )
 
-        return FactExtractionBatch(
-            should_store_memory=bool(facts),
-            facts=facts,
-            reasoning="Extracted via deterministic multilingual rule engine." if facts else "No durable structured facts identified.",
-        )
+        return facts
 
     def identify_entities(self, text: str, language: str) -> list[dict[str, Any]]:
         entity, etype = _detect_entity(text)

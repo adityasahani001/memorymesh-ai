@@ -28,7 +28,7 @@ class ConversationOut(BaseModel):
 
 
 class MessageCreate(BaseModel):
-    content: str = Field(min_length=1, max_length=20000)
+    content: str = Field(min_length=1, max_length=50000)
     language: Optional[str] = Field(default=None, max_length=16)
     message_type: str = Field(default="text", max_length=32)
     source_type: str = Field(default="chat", max_length=64)

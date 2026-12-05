@@ -106,6 +106,31 @@ def retry_failed_source(
     )
 
 
+def _chunk_text_for_extraction(text: str, max_chars: int = 3500) -> list[str]:
+    """Split large documents along paragraph/line boundaries so LLM/rule extraction scales to large inputs."""
+    cleaned = text.strip()
+    if len(cleaned) <= max_chars:
+        return [cleaned] if cleaned else []
+
+    chunks: list[str] = []
+    current: list[str] = []
+    current_len = 0
+    for para in cleaned.splitlines():
+        line = para.strip()
+        if not line:
+            continue
+        if current_len + len(line) + 1 > max_chars and current:
+            chunks.append("\n".join(current))
+            current = [line]
+            current_len = len(line)
+        else:
+            current.append(line)
+            current_len += len(line) + 1
+    if current:
+        chunks.append("\n".join(current))
+    return chunks
+
+
 def _process_source(
     db: Session,
     source: Source,
@@ -122,14 +147,22 @@ def _process_source(
     conflict_count = 0
 
     try:
-        batch = provider.extract_memories(
-            text=source.original_content,
-            language=source.original_language,
-            context_hint=context_hint,
-        )
+        chunks = _chunk_text_for_extraction(source.original_content)
+        extracted_facts = []
+        should_store = False
+        for chunk in chunks:
+            batch = provider.extract_memories(
+                text=chunk,
+                language=source.original_language,
+                context_hint=context_hint,
+            )
+            if batch.should_store_memory and batch.facts:
+                should_store = True
+                extracted_facts.extend(batch.facts)
+
         extraction_method = f"{provider.provider_name}/{provider.model_name}"
 
-        if not batch.should_store_memory or not batch.facts:
+        if not should_store or not extracted_facts:
             source.processing_status = "skipped"
             source.error_message = None
             db.commit()
@@ -142,7 +175,7 @@ def _process_source(
                 decisions=[],
             )
 
-        for fact in batch.facts:
+        for fact in extracted_facts:
             if not fact.language:
                 fact.language = source.original_language
             if not fact.scope:

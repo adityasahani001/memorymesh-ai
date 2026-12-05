@@ -51,16 +51,16 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({ onRecorded, disabl
         disabled={disabled}
         onClick={toggleRecording}
         title={recording ? "Stop recording" : "Record voice message"}
-        className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition ${
+        className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition ${
           recording
-            ? "border-rose-500/60 bg-rose-500/20 text-rose-200 animate-pulse"
-            : "border-slate-700 bg-slate-800/80 text-slate-300 hover:border-sky-500/50 hover:text-white"
+            ? "border-rose-300 bg-rose-50 text-rose-700 animate-pulse"
+            : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-700 shadow-sm"
         }`}
       >
         {recording ? <Square className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
         <span>{recording ? "Stop" : "Voice"}</span>
       </button>
-      {error && <span className="text-xs text-rose-400">{error}</span>}
+      {error && <span className="text-xs text-rose-600">{error}</span>}
     </div>
   );
 };

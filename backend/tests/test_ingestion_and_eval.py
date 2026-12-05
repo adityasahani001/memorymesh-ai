@@ -63,3 +63,25 @@ def test_evaluation_and_rag_baseline_endpoint(client: TestClient):
     assert report["passed_scenarios"] == 12
     assert report["cross_user_isolation_passed"] is True
     assert len(report["rag_comparison"]) == 6
+
+
+def test_large_multi_paragraph_ingestion_extracts_all_facts(client: TestClient):
+    headers = register_and_get_headers(client, "large@example.com", "Large Input User")
+    lines = [
+        f"Server S{i} uses Python 3.{(i % 3) + 10} in production."
+        for i in range(1, 16)
+    ]
+    padding = "\n" + ("Additional operational audit context paragraph.\n" * 80)
+    big_payload = "\n".join(lines) + padding
+    assert len(big_payload) > 4000
+
+    resp = client.post(
+        "/api/v1/memories/ingest",
+        json={"content": big_payload, "source_type": "official_report"},
+        headers=headers,
+    )
+    assert resp.status_code == 201
+    data = resp.json()
+    assert data["memories_created"] == 15
+    stored = client.get("/api/v1/memories", headers=headers).json()
+    assert len(stored) == 15

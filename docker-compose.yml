@@ -1,0 +1,78 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: memorymesh-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-memorymesh}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-memorymesh}
+      POSTGRES_DB: ${POSTGRES_DB:-memorymesh}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-memorymesh} -d ${POSTGRES_DB:-memorymesh}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - memorymesh-internal
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        INSTALL_LOCAL_EMBEDDER: "true"
+    container_name: memorymesh-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-memorymesh}:${POSTGRES_PASSWORD:-memorymesh}@postgres:5432/${POSTGRES_DB:-memorymesh}
+      LLM_PROVIDER: ${LLM_PROVIDER:-groq}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+      GROQ_FALLBACK_MODEL: ${GROQ_FALLBACK_MODEL:-llama-3.3-70b-versatile}
+      GROQ_AUDIO_MODEL: ${GROQ_AUDIO_MODEL:-whisper-large-v3}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-intfloat/multilingual-e5-base}
+      JWT_SECRET: ${JWT_SECRET:-replace-me-with-strong-secret-in-production}
+      STORAGE_PROVIDER: local
+      STORAGE_PATH: /app/uploads
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost,http://localhost:5173}
+    volumes:
+      - uploads_data:/app/uploads
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - memorymesh-internal
+      - memorymesh-edge
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: memorymesh-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "80:80"
+    networks:
+      - memorymesh-edge
+
+volumes:
+  pgdata:
+  uploads_data:
+
+networks:
+  memorymesh-internal:
+    internal: true
+  memorymesh-edge:
+    driver: bridge

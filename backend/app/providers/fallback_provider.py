@@ -33,6 +33,12 @@ def _extract_context(text: str, hint: Optional[dict[str, Any]] = None) -> dict[s
         ctx["environment"] = "staging"
     elif any(w in lower for w in ("development", "dev server", "local env")):
         ctx["environment"] = "development"
+    region_match = re.search(r"\bin\s+(APAC|EU|US|EMEA|LATAM)\s+region\b", text, re.IGNORECASE)
+    if region_match:
+        ctx["region"] = region_match.group(1).upper()
+    tier_match = re.search(r"\bfor\s+(enterprise|starter|pro|free)\s+tier\b", text, re.IGNORECASE)
+    if tier_match:
+        ctx["tier"] = tier_match.group(1).lower()
     return ctx
 
 
@@ -73,13 +79,13 @@ def _detect_entity(text: str) -> tuple[str, str]:
         normalized = f"Server {parts[1].upper()}" if len(parts) == 2 and len(parts[1]) <= 3 else raw.title()
         return normalized, "server"
 
+    proj_match = re.search(r"\b([A-Z][A-Za-z0-9_-]+\s+(?:Project|Service|API|App|Gateway|SLA|Pipeline|Cluster|System|Team|Policy))\b", text)
+    if proj_match:
+        return proj_match.group(1), "project"
+
     lower = text.lower()
     if any(w in lower for w in ("production", "testing", "staging", "server")):
         return "Server", "server"
-
-    proj_match = re.search(r"\b([A-Z][A-Za-z0-9_-]+\s+(?:Project|Service|API|App))\b", text)
-    if proj_match:
-        return proj_match.group(1), "project"
 
     if re.search(r"\b(i|my|me|main|mera|meri|hum)\b", text, re.IGNORECASE):
         return "User", "person"
@@ -322,6 +328,39 @@ class FallbackRuleProvider(LLMProvider):
                         event_type="preference",
                         valid_from=valid_from,
                         confidence=0.85,
+                        language=language,
+                        supporting_text=cleaned,
+                    )
+                )
+
+        # 6. General entity-attribute assertion ("Entity attr is/was updated to Value [in/for context]")
+        if not facts and entity not in ("General", "User"):
+            stripped = re.sub(r"^\s*on\s+\d{4}-\d{2}-\d{2},?\s+", "", cleaned, flags=re.IGNORECASE)
+            escaped_ent = re.escape(entity)
+            attr_val_match = re.search(
+                rf"\b{escaped_ent}\s+([a-z][a-z0-9_\s-]{{1,50}}?)\s+(?:was\s+updated\s+to|was\s+changed\s+to|was\s+migrated\s+to|updated\s+to|is)\s+(.+?)(?:\s+(?:in\s+(?:production|testing|staging|development|APAC|EU|US|EMEA|LATAM)(?:\s+region)?|for\s+(?:enterprise|starter|pro|free)\s+tier)|[.!]|$)",
+                stripped,
+                re.IGNORECASE,
+            )
+            if attr_val_match:
+                raw_attr = attr_val_match.group(1).strip().lower()
+                attr_key = re.sub(r"[^a-z0-9]+", "_", raw_attr).strip("_") or "value"
+                raw_val = attr_val_match.group(2).strip().rstrip(".")
+                is_update = any(
+                    k in stripped.lower() for k in ("updated to", "changed to", "migrated to", "upgraded to")
+                )
+                facts.append(
+                    ExtractedFact(
+                        entity=entity,
+                        entity_type=entity_type,
+                        attribute=attr_key,
+                        value=raw_val,
+                        normalized_value=raw_val.lower(),
+                        context=ctx,
+                        scope="entity",
+                        event_type="migration" if is_update else "statement",
+                        valid_from=valid_from,
+                        confidence=0.92 if is_update else 0.85,
                         language=language,
                         supporting_text=cleaned,
                     )

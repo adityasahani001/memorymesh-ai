@@ -15,7 +15,7 @@
 
 > *"An intelligent memory infrastructure that understands, connects, evolves, and resolves information over time &mdash; knowing not only what is true today, but what changed, where it came from, and when sources conflict."*
 
-[Live App (Vercel)](https://memorymesh-gold.vercel.app/) &bull; [API Docs (Railway)](https://memorymesh-ai-production.up.railway.app/docs) &bull; [Pitch Deck](DOC/MemoryMesh-Pitch-Deck.pptx) &bull; [Quick Start](#-clone--quick-start) &bull; [Contributing](#-contributing) &bull; [Author](#-author--connect)
+[Live App (Vercel)](https://memorymesh-gold.vercel.app/) &bull; [API Docs (Railway)](https://memorymesh-ai-production.up.railway.app/docs) &bull; [Pitch Deck](DOC/MemoryMesh-Pitch-Deck.pdf) &bull; [Quick Start](#-clone--quick-start) &bull; [Contributing](#-contributing) &bull; [Author](#-author--connect)
 
 </div>
 
@@ -153,7 +153,7 @@ MemoryMesh/
 │   └── requirements.txt
 ├── datasets/                         # Multi-domain JSON dataset & plain-text brief
 ├── DOC/
-│   └── MemoryMesh-Pitch-Deck.pptx    # 7-slide hackathon presentation deck
+│   └── MemoryMesh-Pitch-Deck.pdf   # 7-slide hackathon pdf 
 ├── frontend/
 │   ├── src/
 │   │   ├── api/                      # Typed API client & interfaces
